@@ -24,12 +24,28 @@ export const env = (name: string, fallback?: string): string => {
 };
 
 export const RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
+
+/** The public devnet RPC times out / drops connections now and then: retry network-level failures. */
+const fetchWithRetry: typeof fetch = async (input, init) => {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      return await fetch(input, init);
+    } catch (e) {
+      lastErr = e;
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+};
+
+export const makeConnection = () => new Connection(RPC_URL, { commitment: "confirmed", fetch: fetchWithRetry });
 export const DEPLOYER_PATH = process.env.DEPLOYER_KEYPAIR_PATH || "~/.config/solana/id.json";
 export const RELAYER_PATH = process.env.RELAYER_KEYPAIR_PATH || "~/.config/solana/verityx-relayer.json";
 export const TREASURY_PATH = process.env.TREASURY_KEYPAIR_PATH || "~/.config/solana/verityx-treasury.json";
 
 export function getProgram(payer: Keypair) {
-  const connection = new Connection(RPC_URL, "confirmed");
+  const connection = makeConnection();
   const provider = new anchor.AnchorProvider(connection, new anchor.Wallet(payer), {
     commitment: "confirmed",
   });

@@ -9,11 +9,11 @@ import {
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import bs58 from "bs58";
-import { RPC_URL, loadKeypair } from "./lib";
+import { loadKeypair, makeConnection } from "./lib";
 
 const BASE = process.env.BASE || "http://localhost:3001";
 const MINT = new PublicKey(process.env.NEXT_PUBLIC_USDC_MINT || "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU");
-const conn = new Connection(RPC_URL, "confirmed");
+const conn = makeConnection();
 const buyer = loadKeypair("~/.config/solana/verityx-dev-buyer.json");
 const seller = loadKeypair("~/.config/solana/verityx-dev-seller.json").publicKey;
 const courier = loadKeypair("~/.config/solana/verityx-dev-courier.json").publicKey;
@@ -38,12 +38,19 @@ async function must(path: string, body?: unknown): Promise<any> {
   if (r.status >= 300) throw new Error(`${path} → ${r.status} ${JSON.stringify(r.data)}`);
   return r.data;
 }
-async function usdc(owner: PublicKey) {
-  try {
-    return Number((await getAccount(conn, getAssociatedTokenAddressSync(MINT, owner, true))).amount);
-  } catch {
-    return 0;
+/** Token balance; 0 only when the ATA truly doesn't exist. RPC errors (429/network) are retried, never read as 0. */
+async function usdc(owner: PublicKey): Promise<number> {
+  const ata = getAssociatedTokenAddressSync(MINT, owner, true);
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      return Number((await getAccount(conn, ata, "confirmed")).amount);
+    } catch (e) {
+      const name = (e as Error).name;
+      if (name === "TokenAccountNotFoundError" || name === "TokenInvalidAccountOwnerError") return 0;
+      await sleep(1500 * (attempt + 1));
+    }
   }
+  throw new Error(`could not read USDC balance of ${owner.toBase58()}`);
 }
 function expect(cond: unknown, msg: string) {
   if (!cond) throw new Error(`ASSERT: ${msg}`);
@@ -53,10 +60,23 @@ function expect(cond: unknown, msg: string) {
 async function payVault(orderPda: string, amount: number) {
   const from = getAssociatedTokenAddressSync(MINT, buyer.publicKey);
   const to = getAssociatedTokenAddressSync(MINT, new PublicKey(orderPda), true);
-  const t = new Transaction().add(createTransferCheckedInstruction(from, MINT, to, buyer.publicKey, amount, 6));
-  const sig = await conn.sendTransaction(t, [buyer]);
-  await conn.confirmTransaction(sig, "confirmed");
-  return sig;
+  // The public RPC is load-balanced and sometimes reports "Blockhash not found": retry with a fresh one.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+      const t = new Transaction({ feePayer: buyer.publicKey, blockhash, lastValidBlockHeight }).add(
+        createTransferCheckedInstruction(from, MINT, to, buyer.publicKey, amount, 6),
+      );
+      t.sign(buyer);
+      const sig = await conn.sendRawTransaction(t.serialize(), { maxRetries: 5 });
+      await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+      return sig;
+    } catch (e) {
+      if (attempt >= 4) throw e;
+      console.log(`  (payment retry ${attempt + 1}: ${(e as Error).message.split("\n")[0]})`);
+      await sleep(2000);
+    }
+  }
 }
 
 async function newOrder(listingId: string) {

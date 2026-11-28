@@ -2,7 +2,7 @@
 // Usage: npx tsx scripts/fund-demo.ts [extraAddress ...]
 import { Connection, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, getAccount } from "@solana/spl-token";
-import { DEPLOYER_PATH, RELAYER_PATH, RPC_URL, TREASURY_PATH, loadKeypair } from "./lib";
+import { DEPLOYER_PATH, RELAYER_PATH, TREASURY_PATH, loadKeypair, makeConnection } from "./lib";
 
 const MINT = new PublicKey(process.env.NEXT_PUBLIC_USDC_MINT || "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU");
 
@@ -16,7 +16,7 @@ async function usdc(conn: Connection, owner: PublicKey) {
 }
 
 async function main() {
-  const conn = new Connection(RPC_URL, "confirmed");
+  const conn = makeConnection();
   const wallets: [string, PublicKey][] = [
     ["deployer", loadKeypair(DEPLOYER_PATH).publicKey],
     ["relayer", loadKeypair(RELAYER_PATH).publicKey],
