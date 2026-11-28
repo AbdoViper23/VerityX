@@ -32,9 +32,23 @@ import {
 
 const RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
 
+/** The public devnet RPC drops connections now and then; retry network-level failures. */
+const fetchWithRetry: typeof fetch = async (input, init) => {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await fetch(input, init);
+    } catch (e) {
+      lastErr = e;
+      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+};
+
 let _conn: Connection | null = null;
 export function getConnection() {
-  return (_conn ??= new Connection(RPC_URL, "confirmed"));
+  return (_conn ??= new Connection(RPC_URL, { commitment: "confirmed", fetch: fetchWithRetry }));
 }
 
 let _relayer: Keypair | null = null;
