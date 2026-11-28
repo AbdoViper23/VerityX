@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowUpRight, BadgeCheck, CircleDashed, PackageCheck, RotateCcw, ShieldCheck, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { explorerTx, type OrderStatus } from "@/lib/verityx";
 
@@ -12,22 +13,41 @@ const LABEL: Record<OrderStatus, string> = {
   cancelled: "Cancelled",
 };
 const TONE: Record<OrderStatus, string> = {
-  created: "bg-zinc-100 text-zinc-800",
-  funded: "bg-emerald-100 text-emerald-800",
-  delivered: "bg-blue-100 text-blue-800",
-  refunded: "bg-amber-100 text-amber-800",
-  cancelled: "bg-zinc-200 text-zinc-700",
+  created: "bg-muted text-muted-foreground ring-border",
+  funded: "bg-accent text-accent-foreground ring-brand/20",
+  delivered: "bg-sky-50 text-sky-800 ring-sky-200",
+  refunded: "bg-amber-50 text-amber-800 ring-amber-200",
+  cancelled: "bg-muted text-muted-foreground ring-border",
+};
+const ICON: Record<OrderStatus, React.ComponentType<{ className?: string }>> = {
+  created: CircleDashed,
+  funded: ShieldCheck,
+  delivered: PackageCheck,
+  refunded: RotateCcw,
+  cancelled: XCircle,
 };
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
-  return <Badge className={`${TONE[status]} border-0`}>{LABEL[status]}</Badge>;
+  const Icon = ICON[status];
+  return (
+    <Badge className={`${TONE[status]} h-6 shrink-0 gap-1 border-0 px-2.5 ring-1 ring-inset`}>
+      <Icon />
+      {LABEL[status]}
+    </Badge>
+  );
 }
 
 export function TxLink({ sig, label }: { sig: string | null | undefined; label: string }) {
   if (!sig) return null;
   return (
-    <a className="text-sm text-blue-700 underline underline-offset-2" href={explorerTx(sig)} target="_blank" rel="noreferrer">
-      {label} ↗
+    <a
+      className="group inline-flex min-h-8 items-center gap-1 text-sm font-medium text-brand underline-offset-4 hover:underline"
+      href={explorerTx(sig)}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {label}
+      <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
     </a>
   );
 }
@@ -56,13 +76,27 @@ export function fmtDuration(secs: number) {
 
 export function ReputationBadge({ r }: { r: { delivered: number; refunded: number; cancelled: number; volume: string } }) {
   const vol = Number(r.volume) / 1e6;
+  const stats = [
+    { value: r.refunded, label: "expired" },
+    { value: r.cancelled, label: "cancelled" },
+    { value: `$${vol.toFixed(0)}`, label: "volume" },
+  ];
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-      <span className="font-medium text-emerald-700">✓ {r.delivered} delivered</span>
-      <span className="text-muted-foreground">{r.refunded} expired</span>
-      <span className="text-muted-foreground">{r.cancelled} cancelled</span>
-      <span className="text-muted-foreground">${vol.toFixed(0)} volume</span>
-      <span className="text-xs text-muted-foreground">· on-chain</span>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <BadgeCheck className="size-5 text-brand" />
+        <span className="text-[15px] font-semibold">
+          {r.delivered} {r.delivered === 1 ? "delivery" : "deliveries"} completed
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        {stats.map((s) => (
+          <span key={s.label} className="rounded-full bg-background px-2 py-0.5 text-muted-foreground ring-1 ring-border ring-inset">
+            <span className="font-medium text-foreground tabular-nums">{s.value}</span> {s.label}
+          </span>
+        ))}
+        <span className="text-muted-foreground">· verified on-chain</span>
+      </div>
     </div>
   );
 }
