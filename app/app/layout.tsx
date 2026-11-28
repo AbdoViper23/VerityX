@@ -1,9 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./globals.css";
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f8fbfa",
+};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,6 +24,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "VerityX — protected checkout",
   description: "Escrow payment links for WhatsApp and Instagram sellers, settled on Solana.",
+  appleWebApp: { title: "VerityX" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -26,9 +33,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-zinc-50">
+      <body className="bg-brand-glow flex min-h-full flex-col bg-background">
+        <SiteHeader />
         {children}
-        <Toaster position="top-center" richColors />
+        <SiteFooter />
+        <Toaster position="top-center" richColors theme="light" />
       </body>
     </html>
   );

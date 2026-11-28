@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { AlertCircle, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
 import { AccountChip, LoginGate, PollarShell, useSolanaAccount } from "@/components/pollar";
@@ -93,12 +93,28 @@ function PayButton({ listingId, buyer, totalBase }: { listingId: string; buyer: 
   }[phase];
 
   return (
-    <div className="flex flex-col gap-2">
-      <Button size="lg" className="h-14 text-base" disabled={phase !== "idle"} onClick={pay}>
+    <div className="flex flex-col gap-2.5">
+      <Button
+        size="lg"
+        className="h-auto min-h-14 rounded-xl px-4 py-3 text-base leading-snug whitespace-normal shadow-md shadow-brand/20"
+        disabled={phase !== "idle"}
+        onClick={pay}
+      >
         {phase !== "idle" ? <Loader2 className="size-5 animate-spin" /> : <ShieldCheck className="size-5" />}
         {label}
       </Button>
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {phase !== "idle" && (
+        <p className="text-center text-xs text-muted-foreground animate-in fade-in-0">Keep this page open — this takes a few seconds.</p>
+      )}
+      {error && (
+        <p className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 animate-in fade-in-0 slide-in-from-top-1">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <span className="min-w-0 break-words">{error}</span>
+        </p>
+      )}
+      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+        <Lock className="size-3.5" /> Held in escrow until delivery · refund if it doesn&apos;t arrive
+      </p>
     </div>
   );
 }
