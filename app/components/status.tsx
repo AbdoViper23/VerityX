@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, BadgeCheck, CircleDashed, PackageCheck, RotateCcw, ShieldCheck, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { CountUp } from "@/components/motion";
 import { explorerTx, type OrderStatus } from "@/lib/verityx";
 
 const LABEL: Record<OrderStatus, string> = {
@@ -14,9 +15,9 @@ const LABEL: Record<OrderStatus, string> = {
 };
 const TONE: Record<OrderStatus, string> = {
   created: "bg-muted text-muted-foreground ring-border",
-  funded: "bg-accent text-accent-foreground ring-brand/20",
-  delivered: "bg-sky-50 text-sky-800 ring-sky-200",
-  refunded: "bg-amber-50 text-amber-800 ring-amber-200",
+  funded: "bg-ink text-lime ring-ink",
+  delivered: "bg-lime text-ink ring-ink/10",
+  refunded: "bg-seal/10 text-seal ring-seal/25",
   cancelled: "bg-muted text-muted-foreground ring-border",
 };
 const ICON: Record<OrderStatus, React.ComponentType<{ className?: string }>> = {
@@ -30,7 +31,9 @@ const ICON: Record<OrderStatus, React.ComponentType<{ className?: string }>> = {
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const Icon = ICON[status];
   return (
-    <Badge className={`${TONE[status]} h-6 shrink-0 gap-1 border-0 px-2.5 ring-1 ring-inset`}>
+    <Badge
+      className={`${TONE[status]} h-6 shrink-0 gap-1.5 border-0 px-2.5 font-mono text-[10.5px] tracking-[0.1em] uppercase ring-1 ring-inset`}
+    >
       <Icon />
       {LABEL[status]}
     </Badge>
@@ -41,13 +44,13 @@ export function TxLink({ sig, label }: { sig: string | null | undefined; label: 
   if (!sig) return null;
   return (
     <a
-      className="group inline-flex min-h-8 items-center gap-1 text-sm font-medium text-brand underline-offset-4 hover:underline"
+      className="group inline-flex min-h-8 items-center gap-1 font-mono text-[12px] font-medium tracking-wide text-brand uppercase underline-offset-4 hover:underline"
       href={explorerTx(sig)}
       target="_blank"
       rel="noreferrer"
     >
       {label}
-      <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
     </a>
   );
 }
@@ -79,23 +82,30 @@ export function ReputationBadge({ r }: { r: { delivered: number; refunded: numbe
   const stats = [
     { value: r.refunded, label: "expired" },
     { value: r.cancelled, label: "cancelled" },
-    { value: `$${vol.toFixed(0)}`, label: "volume" },
   ];
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        <BadgeCheck className="size-5 text-brand" />
-        <span className="text-[15px] font-semibold">
-          {r.delivered} {r.delivered === 1 ? "delivery" : "deliveries"} completed
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-end gap-3">
+        <span className="font-display text-[2.6rem] leading-[0.8] text-ink">
+          <CountUp value={r.delivered} prefix="" decimals={0} duration={1.1} />
+        </span>
+        <span className="flex flex-col pb-0.5">
+          <span className="flex items-center gap-1 text-[13px] font-semibold text-ink">
+            <BadgeCheck className="size-4 text-brand" />
+            {r.delivered === 1 ? "delivery" : "deliveries"} completed
+          </span>
+          <span className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">verified on-chain</span>
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
         {stats.map((s) => (
-          <span key={s.label} className="rounded-full bg-background px-2 py-0.5 text-muted-foreground ring-1 ring-border ring-inset">
-            <span className="font-medium text-foreground tabular-nums">{s.value}</span> {s.label}
+          <span key={s.label} className="rounded-full bg-card px-2 py-0.5 text-muted-foreground ring-1 ring-ink/10 ring-inset">
+            <span className="font-semibold text-ink tabular-nums">{s.value}</span> {s.label}
           </span>
         ))}
-        <span className="text-muted-foreground">· verified on-chain</span>
+        <span className="rounded-full bg-card px-2 py-0.5 text-muted-foreground ring-1 ring-ink/10 ring-inset">
+          <span className="font-semibold text-ink tabular-nums">${vol.toFixed(0)}</span> volume
+        </span>
       </div>
     </div>
   );

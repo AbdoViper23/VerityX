@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 
 const Checkout = dynamic(() => import("./checkout"), {
   ssr: false,
-  loading: () => <div className="h-48 animate-pulse rounded-2xl bg-muted" />,
+  loading: () => <div className="skeleton h-64 rounded-[1.75rem]" />,
 });
 
 export default function CheckoutClient(props: { listingId: string; totalBase: number }) {

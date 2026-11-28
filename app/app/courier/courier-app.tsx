@@ -4,26 +4,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserQRCodeReader, type IScannerControls } from "@zxing/browser";
 import { Keypair, Transaction } from "@solana/web3.js";
 import bs58 from "bs58";
-import {
-  AlertCircle,
-  ArrowUpRight,
-  Camera,
-  CameraOff,
-  CheckCircle2,
-  Info,
-  Loader2,
-  Package,
-  PackageCheck,
-  RotateCcw,
-  ScanLine,
-} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { AlertCircle, ArrowUpRight, Camera, CameraOff, Info, Loader2, Package, PackageCheck, RotateCcw, ScanLine } from "lucide-react";
+import { cn } from "cn";
 import { PageTitle } from "@/components/site-chrome";
 import { StatusBadge } from "@/components/status";
+import { CountUp, EASE, Guilloche, Stamp } from "@/components/motion";
+import { VaultSeal } from "@/components/vault-seal";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { decodeQr, explorerTx, fmtUsd, type ListingView, type OrderView, type QrPayload } from "@/lib/verityx";
 
 type Loaded = { order: OrderView; listing: ListingView | null };
+
+const CORNERS = [
+  "top-0 left-0 rounded-tl-2xl border-t-4 border-l-4",
+  "top-0 right-0 rounded-tr-2xl border-t-4 border-r-4",
+  "bottom-0 left-0 rounded-bl-2xl border-b-4 border-l-4",
+  "right-0 bottom-0 rounded-br-2xl border-r-4 border-b-4",
+];
 
 function Scanner({ onResult }: { onResult: (text: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -52,26 +50,30 @@ function Scanner({ onResult }: { onResult: (text: string) => void }) {
   }, [onResult]);
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative overflow-hidden rounded-2xl bg-black">
+      <div className="relative overflow-hidden rounded-[1.5rem] bg-ink">
         <video ref={video} className="aspect-square w-full object-cover" muted playsInline />
-        <div aria-hidden className="pointer-events-none absolute inset-[14%]">
-          <span className="absolute top-0 left-0 size-8 rounded-tl-xl border-t-4 border-l-4 border-white" />
-          <span className="absolute top-0 right-0 size-8 rounded-tr-xl border-t-4 border-r-4 border-white" />
-          <span className="absolute bottom-0 left-0 size-8 rounded-bl-xl border-b-4 border-l-4 border-white" />
-          <span className="absolute right-0 bottom-0 size-8 rounded-br-xl border-r-4 border-b-4 border-white" />
-          <span className="animate-scan absolute inset-x-2 top-0 h-0.5 rounded-full bg-brand shadow-[0_0_12px_2px_var(--brand)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_42%,color-mix(in_oklch,var(--ink)_65%,transparent)_75%)]" />
+        <div aria-hidden className="animate-breathe pointer-events-none absolute inset-[14%]">
+          {CORNERS.map((c) => (
+            <span key={c} className={cn("absolute size-10 border-lime", c)} />
+          ))}
+          <span className="animate-scan absolute inset-x-3 top-0 h-0.5 rounded-full bg-lime shadow-[0_0_14px_3px_var(--lime)]" />
         </div>
-        <p className="absolute inset-x-0 bottom-3 text-center text-xs font-medium text-white/90">Point at the buyer&apos;s delivery QR</p>
+        <p className="absolute inset-x-0 bottom-4 text-center font-mono text-[11px] tracking-[0.14em] text-paper/90 uppercase">
+          Point at the buyer&apos;s delivery QR
+        </p>
       </div>
       {error && (
-        <p className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          <CameraOff className="mt-0.5 size-4 shrink-0" />
+        <p className="flex gap-2 rounded-2xl border border-seal/25 bg-seal/[0.06] p-3 text-sm text-ink">
+          <CameraOff className="mt-0.5 size-4 shrink-0 text-seal" />
           {error}
         </p>
       )}
     </div>
   );
 }
+
+const card = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -10, transition: { duration: 0.2 } }, transition: { duration: 0.5, ease: EASE } };
 
 export default function CourierApp() {
   // A phone camera opening the QR URL lands here with the payload in the hash (client-only component).
@@ -146,33 +148,47 @@ export default function CourierApp() {
   const sellerGets = o ? Number(o.price) - Number(o.platformFee) + (o.courier ? 0 : Number(o.courierFee)) : 0;
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-5 pb-10">
-      <PageTitle eyebrow="For couriers" title="Courier" subtitle="Scan the buyer's QR to confirm delivery and release the payment." />
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-6 pb-12">
+      <PageTitle eyebrow="For couriers" title="Scan. Confirm. Paid." subtitle="Scan the buyer's QR to confirm delivery and release the payment." />
 
-      {signature && o ? (
-        <Card className="animate-in fade-in-0 zoom-in-95 rounded-2xl py-8 ring-2 ring-brand/30 duration-300">
-          <CardContent className="flex flex-col items-center gap-4 px-5 text-center">
-            <span className="relative flex size-20 items-center justify-center">
-              <span className="absolute inset-0 animate-ping rounded-full bg-brand/20 [animation-iteration-count:2]" />
-              <span className="relative flex size-20 items-center justify-center rounded-full bg-brand text-white shadow-lg shadow-brand/30">
-                <CheckCircle2 className="size-11" />
+      <AnimatePresence mode="wait" initial={false}>
+        {signature && o ? (
+          <motion.section
+            key="done"
+            className="relative isolate flex flex-col items-center gap-5 overflow-hidden rounded-[1.75rem] bg-lime px-5 py-8 text-center text-ink shadow-xl shadow-lime/30"
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
+          >
+            <Guilloche className="pointer-events-none absolute -top-32 -right-32 -z-10 size-96 text-ink/10" />
+            <div className="relative w-40">
+              <VaultSeal state="released" className="text-ink/45" inverse />
+              <span className="absolute -right-8 bottom-2">
+                <Stamp className="bg-lime" delay={0.5}>
+                  Delivered
+                </Stamp>
               </span>
-            </span>
+            </div>
             <div className="flex flex-col gap-1">
-              <p className="text-2xl font-semibold tracking-tight">Delivered ✓</p>
-              <p className="text-[15px] text-muted-foreground">
-                Seller paid <span className="font-semibold text-foreground tabular-nums">{fmtUsd(sellerGets)}</span>
+              <p className="font-display text-5xl leading-none">Delivered.</p>
+              <p className="text-[15px] text-ink/70">One transaction paid everyone.</p>
+            </div>
+            <div className="grid w-full grid-cols-2 gap-2">
+              <div className="flex flex-col items-center gap-1 rounded-2xl bg-ink/[0.06] p-3 ring-1 ring-ink/10">
+                <span className="font-mono text-[10px] tracking-[0.14em] uppercase opacity-70">Seller paid</span>
+                <CountUp value={sellerGets / 1e6} className="font-display text-3xl leading-none" delay={0.3} />
+              </div>
+              <div className="flex flex-col items-center gap-1 rounded-2xl bg-ink p-3 text-lime">
+                <span className="font-mono text-[10px] tracking-[0.14em] uppercase opacity-70">You earned</span>
                 {o.courier && Number(o.courierFee) > 0 ? (
-                  <>
-                    {" "}· You earned <span className="font-semibold text-brand tabular-nums">{fmtUsd(o.courierFee)}</span>
-                  </>
+                  <CountUp value={Number(o.courierFee) / 1e6} className="font-display text-3xl leading-none" delay={0.45} />
                 ) : (
-                  ""
+                  <span className="font-display text-3xl leading-none">—</span>
                 )}
-              </p>
+              </div>
             </div>
             <a
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 font-mono text-[12px] font-semibold tracking-wide uppercase underline-offset-4 hover:underline"
               href={explorerTx(signature)}
               target="_blank"
               rel="noreferrer"
@@ -181,8 +197,7 @@ export default function CourierApp() {
             </a>
             <Button
               size="lg"
-              variant="outline"
-              className="h-12 w-full rounded-xl text-base"
+              className="press h-13 w-full rounded-2xl text-base font-semibold"
               onClick={() => {
                 setSignature(null);
                 setPayload(null);
@@ -191,93 +206,115 @@ export default function CourierApp() {
             >
               <ScanLine className="size-5" /> Next delivery
             </Button>
-          </CardContent>
-        </Card>
-      ) : !payload ? (
-        <Card className="rounded-2xl py-5">
-          <CardContent className="flex flex-col gap-4 px-5">
+          </motion.section>
+        ) : !payload ? (
+          <motion.section key="scan" className="flex flex-col gap-4" {...card}>
             {scanning ? (
               <Scanner onResult={accept} />
             ) : (
-              <div className="flex flex-col items-center gap-3 rounded-2xl bg-dots bg-muted/50 px-4 py-8 text-center">
-                  <span className="flex size-16 items-center justify-center rounded-2xl bg-card text-brand shadow-sm ring-1 ring-border">
-                    <ScanLine className="size-8" />
-                  </span>
-                  <ol className="flex flex-col gap-1.5 text-left text-sm">
-                    <li className="flex items-center gap-2">
-                      <span className="flex size-5 items-center justify-center rounded-full bg-brand text-[11px] font-semibold text-white">1</span>
-                      Let the buyer check the item first.
+              <div className="surface-ink relative isolate flex flex-col items-center gap-6 overflow-hidden rounded-[1.75rem] px-5 pt-8 pb-6 text-center">
+                <Guilloche className="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[30rem] -translate-x-1/2 -translate-y-1/2 text-paper/10" />
+                <div className="animate-breathe relative flex size-32 items-center justify-center">
+                  {CORNERS.map((c) => (
+                    <span key={c} className={cn("absolute size-8 border-lime", c)} />
+                  ))}
+                  <ScanLine className="size-12 text-paper" strokeWidth={1.5} />
+                </div>
+                <ol className="flex w-full flex-col gap-2.5 text-left text-sm">
+                  {["Let the buyer check the item first.", "Then scan the QR on their phone."].map((t, i) => (
+                    <li key={t} className="flex items-center gap-3 rounded-2xl bg-paper/[0.07] px-3.5 py-3 ring-1 ring-paper/10">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-lime font-mono text-[11px] font-bold text-ink">
+                        {i + 1}
+                      </span>
+                      {t}
                     </li>
-                    <li className="flex items-center gap-2">
-                      <span className="flex size-5 items-center justify-center rounded-full bg-brand text-[11px] font-semibold text-white">2</span>
-                      Then scan the QR on their phone.
-                    </li>
-                  </ol>
+                  ))}
+                </ol>
               </div>
             )}
             {!scanning && (
-              <Button size="lg" className="h-14 rounded-xl text-base shadow-md shadow-brand/20" onClick={() => setScanning(true)}>
+              <Button size="lg" className="press cta-lime h-15 rounded-2xl bg-lime text-ink hover:bg-lime text-base font-semibold" onClick={() => setScanning(true)}>
                 <Camera className="size-5" /> Scan delivery QR
               </Button>
             )}
-          </CardContent>
-        </Card>
-      ) : !data ? (
-        !error && (
-          <div className="flex h-48 items-center justify-center rounded-2xl border bg-card">
-            <Loader2 className="size-6 animate-spin text-brand" />
-          </div>
-        )
-      ) : (
-        <Card className="gap-4 rounded-2xl py-5 animate-in fade-in-0 slide-in-from-bottom-2">
-          <CardHeader className="flex flex-row items-start justify-between gap-3 px-5">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-brand">
-                <Package className="size-5" />
-              </span>
-              <CardTitle className="truncate text-lg font-semibold">{data.listing?.title ?? "Order"}</CardTitle>
+          </motion.section>
+        ) : !data ? (
+          !error && (
+            <motion.div key="loading" className="surface-ink flex h-56 items-center justify-center rounded-[1.75rem]" {...card}>
+              <VaultSeal state="locked" className="w-32 text-paper/50" />
+            </motion.div>
+          )
+        ) : (
+          <motion.section key="order" className="flex flex-col" {...card}>
+            <div className="flex flex-col gap-4 rounded-t-[1.75rem] bg-card px-5 pt-5 pb-6 ring-1 ring-ink/[0.07]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-lime">
+                    <Package className="size-5" />
+                  </span>
+                  <h2 className="line-clamp-2 font-display text-[1.75rem] leading-[1.02] text-ink">{data.listing?.title ?? "Order"}</h2>
+                </div>
+                <StatusBadge status={data.order.status} />
+              </div>
+              <dl className="flex flex-col gap-2.5 font-mono text-[13px]">
+                <div className="flex items-end justify-between gap-3 border-b border-dashed border-ink/15 pb-3">
+                  <dt className="text-[10.5px] tracking-[0.14em] text-muted-foreground uppercase">Held in escrow</dt>
+                  <dd className="font-display text-4xl leading-none text-ink tabular-nums">{fmtUsd(data.order.total)}</dd>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <dt className="text-muted-foreground">Seller receives</dt>
+                  <span aria-hidden className="flex-1 border-b border-dotted border-ink/20" />
+                  <dd className="text-ink tabular-nums">{fmtUsd(sellerGets)}</dd>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <dt className="text-muted-foreground">Courier fee</dt>
+                  <span aria-hidden className="flex-1 border-b border-dotted border-ink/20" />
+                  <dd className={data.order.courier ? "rounded bg-lime px-1.5 font-semibold text-ink tabular-nums" : "text-muted-foreground"}>
+                    {data.order.courier ? fmtUsd(data.order.courierFee) : "to seller"}
+                  </dd>
+                </div>
+              </dl>
             </div>
-            <StatusBadge status={data.order.status} />
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4 px-5">
-            <dl className="flex flex-col gap-2.5 rounded-xl bg-muted/60 p-3.5 text-sm">
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">Held in escrow</dt>
-                <dd className="font-semibold tabular-nums">{fmtUsd(data.order.total)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">Seller receives</dt>
-                <dd className="tabular-nums">{fmtUsd(sellerGets)}</dd>
-              </div>
-              <div className="flex justify-between gap-3 border-t border-dashed pt-2.5">
-                <dt className="text-muted-foreground">Courier fee</dt>
-                <dd className={data.order.courier ? "font-semibold text-brand tabular-nums" : "text-muted-foreground"}>
-                  {data.order.courier ? fmtUsd(data.order.courierFee) : "to seller"}
-                </dd>
-              </div>
-            </dl>
-            {data.order.status === "funded" ? (
-              <Button size="lg" className="h-14 rounded-xl text-base shadow-md shadow-brand/20" disabled={busy} onClick={confirmDelivery}>
-                {busy ? <Loader2 className="size-5 animate-spin" /> : <PackageCheck className="size-5" />} Confirm delivery
-              </Button>
-            ) : (
-              <p className="flex gap-2 rounded-xl bg-muted p-3.5 text-sm">
-                <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                This order is {data.order.status} — nothing to confirm.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      )}
+            <div className="perforate-b h-3 bg-card" />
+            <div className="mt-3">
+              {data.order.status === "funded" ? (
+                <Button
+                  size="lg"
+                  className="press relative h-15 w-full overflow-hidden rounded-2xl text-base font-semibold"
+                  disabled={busy}
+                  onClick={confirmDelivery}
+                >
+                  {!busy && <span aria-hidden className="animate-shimmer pointer-events-none absolute inset-0 opacity-50" />}
+                  {busy ? <Loader2 className="size-5 animate-spin" /> : <PackageCheck className="size-5" />}
+                  {busy ? "Releasing payment…" : "Confirm delivery"}
+                </Button>
+              ) : (
+                <p className="flex gap-2 rounded-2xl bg-card p-3.5 text-sm text-ink ring-1 ring-ink/10">
+                  <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  This order is {data.order.status} — nothing to confirm.
+                </p>
+              )}
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
-      {error && (
-        <p className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800 animate-in fade-in-0">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" />
-          <span className="min-w-0 break-words">{error}</span>
-        </p>
-      )}
+      <AnimatePresence>
+        {error && (
+          <motion.p
+            className="flex gap-2 rounded-2xl border border-seal/25 bg-seal/[0.06] p-3.5 text-sm text-ink"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0, x: [0, -6, 5, -3, 0] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45 }}
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-seal" />
+            <span className="min-w-0 break-words">{error}</span>
+          </motion.p>
+        )}
+      </AnimatePresence>
       {payload && !signature && (
-        <Button variant="ghost" className="h-11 rounded-xl text-muted-foreground" onClick={() => { setPayload(null); setData(null); setError(null); }}>
+        <Button variant="ghost" className="h-11 rounded-2xl text-muted-foreground" onClick={() => { setPayload(null); setData(null); setError(null); }}>
           <RotateCcw className="size-4" /> Scan a different QR
         </Button>
       )}

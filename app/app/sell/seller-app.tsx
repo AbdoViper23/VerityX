@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Check, CheckCircle2, ChevronDown, Clock, Copy, Inbox, Link2, Loader2, Plus, ShieldCheck, XCircle } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowRight, Check, ChevronDown, Clock, Copy, Inbox, Loader2, Plus, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { AccountChip, LoginGate, PollarShell } from "@/components/pollar";
 import { PageColumn, PageTitle } from "@/components/site-chrome";
 import { ReputationBadge, StatusBadge, TxLink } from "@/components/status";
+import { EASE, Guilloche, Stamp } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { fmtUsd, type ListingView, type OrderMirror, type Reputation } from "@/lib/verityx";
@@ -24,6 +25,8 @@ function CreateListing({ seller, onCreated }: { seller: string; onCreated: () =>
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ url: string; title: string; total: number } | null>(null);
   const [copied, setCopied] = useState(false);
+  // Live preview of what the buyer will pay (display only).
+  const [preview, setPreview] = useState(0);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -59,107 +62,166 @@ function CreateListing({ seller, onCreated }: { seller: string; onCreated: () =>
     }
   }
 
-  if (result) {
-    const text = `${result.title} — $${result.total.toFixed(2)}. Pay safely with VerityX: your money is held until delivery. ${result.url}`;
-    return (
-      <Card className="animate-in fade-in-0 zoom-in-95 gap-5 rounded-2xl py-6 duration-300">
-        <CardHeader className="flex flex-col items-center gap-3 px-5 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-accent text-brand">
-            <CheckCircle2 className="size-7" />
-          </span>
-          <div className="flex flex-col gap-1">
-            <CardTitle className="text-lg font-semibold">Your payment link is ready</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              {result.title} · <span className="font-medium text-foreground tabular-nums">${result.total.toFixed(2)}</span>
-            </p>
-          </div>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 px-5">
-          <p className="rounded-xl border border-dashed bg-muted/60 p-3 font-mono text-[13px] leading-relaxed break-all">{result.url}</p>
-          <a
-            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#1fbd5a] active:translate-y-px"
-            href={`https://wa.me/?text=${encodeURIComponent(text)}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <WhatsAppIcon /> Share on WhatsApp
-          </a>
-          <Button
-            variant="outline"
-            className="h-12 rounded-xl text-base"
-            onClick={async () => {
-              await navigator.clipboard.writeText(result.url);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            }}
-          >
-            {copied ? <Check className="size-4 text-brand" /> : <Copy className="size-4" />} {copied ? "Copied" : "Copy link"}
-          </Button>
-          <Button variant="ghost" className="h-11 rounded-xl text-muted-foreground" onClick={() => setResult(null)}>
-            <Plus className="size-4" /> Create another link
-          </Button>
-        </CardContent>
-      </Card>
-    );
+  function onFormInput(e: React.FormEvent<HTMLFormElement>) {
+    const f = new FormData(e.currentTarget);
+    const n = (v: FormDataEntryValue | null) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+    setPreview(n(f.get("price")) + n(f.get("fee")));
   }
 
   return (
-    <Card className="gap-5 rounded-2xl py-5">
-      <CardHeader className="px-5">
-        <CardTitle className="flex items-center gap-2 text-lg font-semibold">
-          <Link2 className="size-5 text-brand" /> New payment link
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="px-5">
-        <form onSubmit={submit} className="flex flex-col gap-5">
-          <Field label="What are you selling?" htmlFor="title">
-            <Input id="title" name="title" required maxLength={120} placeholder="White sneakers, size 42" className={inputCls} />
-          </Field>
-          <Field label="Description" htmlFor="description" optional>
-            <Input id="description" name="description" maxLength={1000} placeholder="Condition, colour, size…" className={inputCls} />
-          </Field>
-          <Field label="Photo URL" htmlFor="imageUrl" optional hint="Shown in the WhatsApp preview and on the checkout page.">
-            <Input id="imageUrl" name="imageUrl" type="url" placeholder="https://…" className={inputCls} />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Price (USD)" htmlFor="price">
-              <MoneyInput id="price" name="price" min="0.01" required />
-            </Field>
-            <Field label="Delivery fee" htmlFor="fee">
-              <MoneyInput id="fee" name="fee" min="0" defaultValue="0" />
-            </Field>
+    <AnimatePresence mode="wait" initial={false}>
+      {result ? (
+        <LinkReady
+          key="ready"
+          result={result}
+          copied={copied}
+          onCopy={async () => {
+            await navigator.clipboard.writeText(result.url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+          onAnother={() => setResult(null)}
+        />
+      ) : (
+        <motion.section
+          key="form"
+          className="paper-card flex flex-col gap-6 p-5 sm:p-6"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.2 } }}
+          transition={{ duration: 0.55, ease: EASE }}
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-[2rem] leading-none text-ink">New payment link</h2>
+            <span className="font-mono text-[10.5px] tracking-[0.16em] text-muted-foreground uppercase">~20 sec</span>
           </div>
-          <Field label="Delivery window" htmlFor="window" hint="Not delivered in time → the buyer can get a refund.">
-            <div className="relative">
-              <Clock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <select
-                id="window"
-                name="window"
-                defaultValue="4320"
-                className="h-12 w-full appearance-none rounded-xl border border-input bg-background pr-10 pl-10 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                {WINDOWS.map((w) => (
-                  <option key={w.minutes} value={w.minutes}>
-                    {w.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <form onSubmit={submit} onInput={onFormInput} className="flex flex-col gap-5">
+            <Field label="What are you selling?" htmlFor="title">
+              <Input id="title" name="title" required maxLength={120} placeholder="White sneakers, size 42" className={inputCls} />
+            </Field>
+            <Field label="Description" htmlFor="description" optional>
+              <Input id="description" name="description" maxLength={1000} placeholder="Condition, colour, size…" className={inputCls} />
+            </Field>
+            <Field label="Photo URL" htmlFor="imageUrl" optional hint="Shown in the WhatsApp preview and on the checkout page.">
+              <Input id="imageUrl" name="imageUrl" type="url" placeholder="https://…" className={inputCls} />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Price (USD)" htmlFor="price">
+                <MoneyInput id="price" name="price" min="0.01" required />
+              </Field>
+              <Field label="Delivery fee" htmlFor="fee">
+                <MoneyInput id="fee" name="fee" min="0" defaultValue="0" />
+              </Field>
             </div>
-          </Field>
-          <Field label="Courier payout address" htmlFor="courier" optional hint="Leave empty and the delivery fee goes to you.">
-            <Input id="courier" name="courier" placeholder="Courier's Solana address" className={`${inputCls} font-mono text-sm`} />
-          </Field>
-          <Button type="submit" size="lg" className="mt-1 h-13 rounded-xl text-base shadow-sm shadow-brand/20" disabled={busy}>
-            {busy ? <Loader2 className="size-5 animate-spin" /> : <ShieldCheck className="size-5" />} Create link
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+            <Field label="Delivery window" htmlFor="window" hint="Not delivered in time → the buyer can get a refund.">
+              <div className="relative">
+                <Clock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                <select
+                  id="window"
+                  name="window"
+                  defaultValue="4320"
+                  className="h-12 w-full appearance-none rounded-[0.8rem] border border-ink/15 bg-paper/60 pr-10 pl-10 text-base transition-[border-color,box-shadow,background-color] outline-none hover:border-ink/30 focus-visible:border-ink focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-lime/50"
+                >
+                  {WINDOWS.map((w) => (
+                    <option key={w.minutes} value={w.minutes}>
+                      {w.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              </div>
+            </Field>
+            <Field label="Courier payout address" htmlFor="courier" optional hint="Leave empty and the delivery fee goes to you.">
+              <Input id="courier" name="courier" placeholder="Courier's Solana address" className={`${inputCls} font-mono text-sm`} />
+            </Field>
+
+            <div className="mt-1 flex items-center justify-between rounded-2xl border border-dashed border-ink/20 px-4 py-3">
+              <span className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">Buyer pays</span>
+              <motion.span
+                key={preview.toFixed(2)}
+                className="font-display text-3xl leading-none text-ink tabular-nums"
+                initial={{ y: 6, opacity: 0.4 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.3, ease: EASE }}
+              >
+                ${preview.toFixed(2)}
+              </motion.span>
+            </div>
+
+            <Button type="submit" size="lg" className="press h-14 rounded-2xl text-base font-semibold" disabled={busy}>
+              {busy ? <Loader2 className="size-5 animate-spin" /> : null}
+              {busy ? "Creating your link…" : "Create protected link"}
+              {!busy && <ArrowRight className="size-4" />}
+            </Button>
+          </form>
+        </motion.section>
+      )}
+    </AnimatePresence>
   );
 }
 
-const inputCls = "h-12 rounded-xl bg-background px-3.5";
+function LinkReady({
+  result,
+  copied,
+  onCopy,
+  onAnother,
+}: {
+  result: { url: string; title: string; total: number };
+  copied: boolean;
+  onCopy: () => void;
+  onAnother: () => void;
+}) {
+  const text = `${result.title} — $${result.total.toFixed(2)}. Pay safely with VerityX: your money is held until delivery. ${result.url}`;
+  const ref = useRef<HTMLElement>(null);
+  // Bring the freshly minted link into view (the form was long).
+  useEffect(() => {
+    const t = setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <motion.section
+      ref={ref}
+      className="flex scroll-mt-20 flex-col"
+      initial={{ opacity: 0, y: 24, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ type: "spring", stiffness: 260, damping: 24 }}
+    >
+      {/* Ticket head */}
+      <div className="surface-ink relative isolate overflow-hidden rounded-t-[1.75rem] px-6 pt-6 pb-7">
+        <Guilloche className="pointer-events-none absolute -top-20 -right-20 -z-10 size-60 text-paper/15" draw />
+        <Stamp className="text-lime" delay={0.25}>
+          <Check className="size-3.5" strokeWidth={3} /> Link ready
+        </Stamp>
+        <p className="mt-5 line-clamp-2 font-display text-[2rem] leading-[1.02]">{result.title}</p>
+        <p className="mt-2 font-mono text-sm text-paper/70">
+          Buyer pays <span className="font-semibold text-lime tabular-nums">${result.total.toFixed(2)}</span> · held until delivery
+        </p>
+      </div>
+      {/* Ticket stub */}
+      <div className="perforate-t -mt-px flex flex-col gap-3 rounded-b-[1.75rem] bg-card px-6 pt-6 pb-6 shadow-[0_18px_40px_-24px_color-mix(in_oklch,var(--ink)_40%,transparent)] ring-1 ring-ink/[0.06]">
+        <p className="rounded-xl bg-paper px-3.5 py-3 font-mono text-[12.5px] leading-relaxed break-all text-ink/80 ring-1 ring-ink/10">{result.url}</p>
+        <a
+          className="press flex h-13 items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-base font-semibold text-white shadow-[inset_0_-2px_0_rgb(0_0_0/0.15),0_10px_24px_-12px_#25D366] hover:bg-[#1fbd5a]"
+          href={`https://wa.me/?text=${encodeURIComponent(text)}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <WhatsAppIcon /> Share on WhatsApp
+        </a>
+        <Button variant="outline" className="press h-12 rounded-2xl text-base font-semibold" onClick={onCopy}>
+          {copied ? <Check className="size-4 text-brand" /> : <Copy className="size-4" />} {copied ? "Copied" : "Copy link"}
+        </Button>
+        <Button variant="ghost" className="h-11 rounded-2xl text-muted-foreground" onClick={onAnother}>
+          <Plus className="size-4" /> Create another link
+        </Button>
+      </div>
+    </motion.section>
+  );
+}
+
+const inputCls =
+  "h-12 rounded-[0.8rem] border-ink/15 bg-paper/60 px-3.5 transition-[border-color,box-shadow,background-color] hover:border-ink/30 focus-visible:border-ink focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-lime/50";
 
 function Field({
   label,
@@ -176,9 +238,9 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={htmlFor} className="gap-1.5">
+      <Label htmlFor={htmlFor} className="gap-1.5 text-[13px] font-semibold text-ink">
         {label}
-        {optional && <span className="font-normal text-muted-foreground">(optional)</span>}
+        {optional && <span className="font-mono text-[10px] font-normal tracking-wider text-muted-foreground uppercase">optional</span>}
       </Label>
       {children}
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
@@ -189,8 +251,8 @@ function Field({
 function MoneyInput(props: React.ComponentProps<"input">) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground">$</span>
-      <Input type="number" inputMode="decimal" step="0.01" placeholder="0.00" className={`${inputCls} pl-7 tabular-nums`} {...props} />
+      <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-mono text-muted-foreground">$</span>
+      <Input type="number" inputMode="decimal" step="0.01" placeholder="0.00" className={`${inputCls} pl-7 font-mono tabular-nums`} {...props} />
     </div>
   );
 }
@@ -243,61 +305,101 @@ function MyOrders({ seller, refreshKey }: { seller: string; refreshKey: number }
 
   if (!data) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
-        <div className="h-5 w-32 animate-pulse rounded bg-muted" />
-        <div className="h-16 animate-pulse rounded-xl bg-muted" />
+      <div className="paper-card flex flex-col gap-3 p-5">
+        <div className="skeleton h-6 w-36 rounded-lg" />
+        <div className="skeleton h-20 rounded-2xl" />
+        <div className="skeleton h-16 rounded-2xl" />
       </div>
     );
   }
-  const titles = new Map(data.listings.map((l) => [l.id, l.title]));
   return (
-    <Card className="gap-4 rounded-2xl py-5">
-      <CardHeader className="flex flex-col gap-3 px-5">
-        <CardTitle className="flex items-center gap-2 text-lg font-semibold">
-          <Inbox className="size-5 text-brand" /> Your orders
-        </CardTitle>
-        <div className="w-full rounded-xl bg-muted/70 p-3">
-          <ReputationBadge r={data.reputation} />
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2.5 px-5">
-        {data.orders.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center">
+    <OrdersView
+      orders={data.orders}
+      listings={data.listings}
+      reputation={data.reputation}
+      busyId={busyId}
+      onCancel={cancel}
+    />
+  );
+}
+
+/** Presentational orders panel (exported for UI previews). */
+export function OrdersView({
+  orders,
+  listings,
+  reputation,
+  busyId,
+  onCancel,
+}: {
+  orders: OrderMirror[];
+  listings: ListingView[];
+  reputation: Reputation;
+  busyId: string | null;
+  onCancel: (id: string) => void;
+}) {
+  const titles = new Map(listings.map((l) => [l.id, l.title]));
+  return (
+    <motion.section
+      className="paper-card flex flex-col gap-5 p-5 sm:p-6"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, ease: EASE, delay: 0.1 }}
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-[2rem] leading-none text-ink">Your orders</h2>
+        <span className="font-mono text-[10.5px] tracking-[0.16em] text-muted-foreground uppercase">live · 10s</span>
+      </div>
+      <div className="rounded-2xl bg-paper p-4 ring-1 ring-ink/[0.07]">
+        <ReputationBadge r={reputation} />
+      </div>
+      <div className="flex flex-col gap-2.5">
+        {orders.length === 0 && (
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-ink/20 px-4 py-9 text-center">
             <Inbox className="size-6 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">No orders yet. Share your link!</p>
           </div>
         )}
-        {data.orders.map((o) => (
-          <div key={o.id} className="flex flex-col gap-2.5 rounded-xl border bg-background p-3.5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate font-medium">{titles.get(o.listingId) ?? "Order"}</span>
-                <span className="text-base font-semibold tabular-nums">{fmtUsd(o.totalBase)}</span>
+        <AnimatePresence initial={false}>
+          {orders.map((o, i) => (
+            <motion.div
+              key={o.id}
+              layout
+              className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-ink/10"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.45, ease: EASE, delay: Math.min(i, 6) * 0.05 }}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="truncate font-semibold text-ink">{titles.get(o.listingId) ?? "Order"}</span>
+                  <span className="font-mono text-lg font-semibold text-ink tabular-nums">{fmtUsd(o.totalBase)}</span>
+                </div>
+                <StatusBadge status={o.status} />
               </div>
-              <StatusBadge status={o.status} />
-            </div>
-            {(o.createSig || o.fundSig || o.settleSig) && (
-              <div className="flex flex-wrap items-center gap-x-4 border-t pt-1.5">
-                <TxLink sig={o.createSig} label="created" />
-                <TxLink sig={o.fundSig} label="funded" />
-                <TxLink sig={o.settleSig} label="settled" />
-              </div>
-            )}
-            {(o.status === "created" || o.status === "funded") && (
-              <Button
-                variant="outline"
-                className="h-10 self-start rounded-lg text-destructive hover:bg-destructive/5 hover:text-destructive"
-                disabled={busyId === o.id}
-                onClick={() => cancel(o.id)}
-              >
-                {busyId === o.id ? <Loader2 className="size-4 animate-spin" /> : <XCircle className="size-4" />}
-                Cancel &amp; refund buyer
-              </Button>
-            )}
-          </div>
-        ))}
-      </CardContent>
-    </Card>
+              {(o.createSig || o.fundSig || o.settleSig) && (
+                <div className="flex flex-wrap items-center gap-x-4 border-t border-dashed border-ink/15 pt-2">
+                  <TxLink sig={o.createSig} label="created" />
+                  <TxLink sig={o.fundSig} label="funded" />
+                  <TxLink sig={o.settleSig} label="settled" />
+                </div>
+              )}
+              {(o.status === "created" || o.status === "funded") && (
+                <Button
+                  variant="outline"
+                  className="press h-10 self-start rounded-xl border-seal/30 text-seal hover:border-seal/60 hover:bg-seal/5 hover:text-seal"
+                  disabled={busyId === o.id}
+                  onClick={() => onCancel(o.id)}
+                >
+                  {busyId === o.id ? <Loader2 className="size-4 animate-spin" /> : <XCircle className="size-4" />}
+                  Cancel &amp; refund buyer
+                </Button>
+              )}
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+    </motion.section>
   );
 }
 
@@ -305,7 +407,7 @@ function Seller() {
   const [refreshKey, setRefreshKey] = useState(0);
   return (
     <PageColumn>
-      <PageTitle eyebrow="For sellers" title="Sell with VerityX" subtitle="Create a protected payment link in 20 seconds." />
+      <PageTitle eyebrow="For sellers" title="Sell to anyone. Get paid for sure." subtitle="Create a protected payment link, share it in your chat, get paid at the door." />
       <LoginGate title="Log in to get paid" subtitle="Your payouts land in your Pollar account.">
         {(address) => (
           <div className="flex flex-col gap-4">
