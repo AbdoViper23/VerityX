@@ -6,7 +6,7 @@
 
 - Demo video: _TBD_
 - Live demo: _TBD_
-- Program ID (devnet): _TBD_
+- Program ID (devnet): [`GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e`](https://explorer.solana.com/address/GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e?cluster=devnet)
 
 ## What it does
 A seller sends a payment link in a chat. The buyer pays USDC after logging in with Google/email (via [Pollar](https://pollar.xyz)), with no crypto knowledge needed. The money sits in an on-chain escrow. At the door the courier scans a delivery QR from the buyer's phone, and one atomic transaction pays the seller, the courier and the platform fee and bumps the seller's on-chain reputation. If nothing is delivered before the deadline, the buyer gets a refund.

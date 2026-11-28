@@ -1,11 +1,11 @@
 # PROGRESS (keep short; update after each milestone)
 
-Last update: Sat 28 Nov ~17:45 Cairo
+Last update: Sat 28 Nov ~19:00 Cairo
 
 ## Status
 - [~] M0 Setup — repo, Anchor workspace, Next.js app, LICENSE, README stub done. Pending: GitHub private remote, Vercel, Supabase, `.env.local`, devnet SOL (airdrop rate-limited), buyer USDC
 - [ ] M1 Pollar spike → results below
-- [~] M2 Program — all 7 instructions done, 12 localnet tests green, IDL copied to `app/lib/anchor/`, `init-config` verified on a local validator (cloned devnet USDC). **Blocked: deploy needs ~5 SOL on deployer.** Program ID: `GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e`
+- [x] M2 Program deployed to devnet — Program ID: `GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e` (https://explorer.solana.com/address/GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e?cluster=devnet) · Config PDA `3Qo6k9H7eM44L94yWhBcZ3ECnCfQzFHBzNhUkdgoFJQD` (init tx `3w52ErbEj8C4Bk2KzBfgjmRommr5hzaSM6r6eZYivXo7gePfyhgMNqUHTDLR9wYeY4iy14vm6y53bFkT4onqGc8M`) · fee 150 bps · 12 tests green
 - [ ] M3 App skeleton + API
 - [ ] M4 End-to-end on Vercel — URL: `TBD`
 - [ ] M5 Polish
