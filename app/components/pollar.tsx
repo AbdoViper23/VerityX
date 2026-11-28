@@ -5,8 +5,11 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { PollarProvider, usePollar } from "@pollar/react";
 import type { PollarClientConfig } from "@pollar/core";
 import { Check, Copy, Loader2, Lock, LogOut, Mail, Plus, RefreshCw, Wallet } from "lucide-react";
+import { motion } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LogoGlyph } from "@/components/brand";
+import { EASE, Guilloche } from "@/components/motion";
 import { shortAddr } from "@/lib/verityx";
 
 const API_KEY = process.env.NEXT_PUBLIC_POLLAR_API_KEY ?? "";
@@ -19,8 +22,12 @@ export function PollarShell({ children }: { children: React.ReactNode }) {
   // Children use usePollar(), which throws outside the provider — never render them unconfigured.
   if (!pollarConfigured()) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        Login and payments are unavailable: Pollar is not configured (NEXT_PUBLIC_POLLAR_API_KEY).
+      <div className="flex gap-3 rounded-2xl border border-seal/25 bg-seal/[0.06] p-4 text-sm text-ink">
+        <Lock className="mt-0.5 size-4 shrink-0 text-seal" />
+        <span>
+          Login and payments are unavailable: Pollar is not configured{" "}
+          <span className="font-mono text-xs">(NEXT_PUBLIC_POLLAR_API_KEY)</span>.
+        </span>
       </div>
     );
   }
@@ -47,7 +54,42 @@ function GoogleIcon() {
   );
 }
 
-const gateCard = "flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm shadow-foreground/[0.03]";
+const gateCard = "paper-card relative flex flex-col gap-5 overflow-hidden p-6";
+const enter = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, ease: EASE } };
+
+/** Presentational login card (exported for UI previews). */
+export function LoginCard({
+  title,
+  subtitle,
+  onGoogle,
+  onEmail,
+}: {
+  title: string;
+  subtitle?: string;
+  onGoogle: () => void;
+  onEmail: () => void;
+}) {
+  return (
+    <motion.div className={gateCard} {...enter}>
+      <Guilloche className="pointer-events-none absolute -top-24 -right-24 size-56 text-ink/[0.08]" spin={false} />
+      <div className="relative flex flex-col gap-1.5">
+        <p className="font-display text-[2rem] leading-none text-ink">{title}</p>
+        {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+      </div>
+      <div className="relative flex flex-col gap-2.5">
+        <Button size="lg" variant="outline" className="press h-13 gap-3 rounded-2xl text-base font-semibold" onClick={onGoogle}>
+          <GoogleIcon /> Continue with Google
+        </Button>
+        <Button size="lg" variant="outline" className="press h-13 gap-3 rounded-2xl text-base font-semibold" onClick={onEmail}>
+          <Mail className="size-5 text-muted-foreground" /> Continue with email
+        </Button>
+      </div>
+      <p className="relative flex items-center justify-center gap-1.5 text-center font-mono text-[10.5px] tracking-[0.08em] text-muted-foreground uppercase">
+        <Lock className="size-3.5" /> Secured by Pollar · no seed phrase · no wallet app
+      </p>
+    </motion.div>
+  );
+}
 
 /** Login card: Google one-tap button + Pollar modal (email OTP etc.). Renders children once a Solana address exists. */
 export function LoginGate({
@@ -63,47 +105,31 @@ export function LoginGate({
 
   if (!pollar.isAuthenticated) {
     return (
-      <div className={`${gateCard} animate-in fade-in-0 slide-in-from-bottom-2 duration-300`}>
-        <div className="flex flex-col gap-1">
-          <p className="text-lg font-semibold tracking-tight">{title}</p>
-          {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
-        </div>
-        <div className="flex flex-col gap-2.5">
-          <Button
-            size="lg"
-            variant="outline"
-            className="h-12 gap-3 rounded-xl bg-card text-base shadow-xs"
-            onClick={() => pollar.login({ provider: "google" })}
-          >
-            <GoogleIcon /> Continue with Google
-          </Button>
-          <Button size="lg" variant="outline" className="h-12 gap-3 rounded-xl bg-card text-base shadow-xs" onClick={() => pollar.openLoginModal()}>
-            <Mail className="size-5 text-muted-foreground" /> Continue with email
-          </Button>
-        </div>
-        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
-          <Lock className="size-3.5" /> Secured by Pollar · no seed phrase, no wallet app needed
-        </p>
-      </div>
+      <LoginCard
+        title={title}
+        subtitle={subtitle}
+        onGoogle={() => pollar.login({ provider: "google" })}
+        onEmail={() => pollar.openLoginModal()}
+      />
     );
   }
 
   if (!wallet) {
     return (
-      <div className={gateCard}>
+      <motion.div className={gateCard} {...enter}>
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-ink text-lime">
             <Wallet className="size-5" />
           </span>
           <div>
-            <p className="font-semibold">Setting up your account…</p>
+            <p className="font-semibold text-ink">Setting up your account…</p>
             <p className="text-sm text-muted-foreground">One last step to get your secure account ready.</p>
           </div>
         </div>
-        <Button size="lg" className="h-12 rounded-xl text-base" onClick={() => void pollar.createWallet().catch(() => {})}>
+        <Button size="lg" className="press h-13 rounded-2xl text-base font-semibold" onClick={() => void pollar.createWallet().catch(() => {})}>
           Create my wallet
         </Button>
-      </div>
+      </motion.div>
     );
   }
 
@@ -112,6 +138,7 @@ export function LoginGate({
       <div className={`${gateCard} flex-row items-center text-sm`}>
         <Loader2 className="size-5 animate-spin text-brand" />
         <span>Preparing your wallet ({provisioning?.toLowerCase()})…</span>
+        <span aria-hidden className="animate-shimmer absolute inset-0" />
       </div>
     );
   }
@@ -136,13 +163,99 @@ function useUsdcBalance() {
   return { value, loading: state.step === "loading", refresh: () => void pollar.refreshWalletBalance().catch(() => {}) };
 }
 
+/** Presentational account "card" (exported for UI previews). */
+export function AccountCardView({
+  email,
+  address,
+  balance,
+  balanceLoading,
+  copied,
+  onRefresh,
+  onCopy,
+  onAddFunds,
+  onLogout,
+}: {
+  email?: string | null;
+  address: string;
+  balance: string;
+  balanceLoading: boolean;
+  copied: boolean;
+  onRefresh: () => void;
+  onCopy: () => void;
+  onAddFunds: () => void;
+  onLogout: () => void;
+}) {
+  const initial = (email?.[0] ?? "•").toUpperCase();
+  return (
+    <motion.div
+      className="surface-ink relative isolate flex flex-col gap-5 overflow-hidden rounded-[1.75rem] p-5 shadow-xl shadow-ink/20"
+      initial={{ opacity: 0, y: 14, rotateX: 8 }}
+      animate={{ opacity: 1, y: 0, rotateX: 0 }}
+      transition={{ duration: 0.7, ease: EASE }}
+      style={{ transformPerspective: 900 }}
+    >
+      <Guilloche className="pointer-events-none absolute -right-20 -bottom-24 -z-10 size-64 text-paper/[0.13]" />
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-ink">{initial}</span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-semibold">{email ?? "Your account"}</span>
+          <span className="font-mono text-[11px] tracking-wide text-paper/55" title={address}>
+            {shortAddr(address)}
+          </span>
+        </div>
+        <LogoGlyph className="h-4 w-auto text-paper/35" />
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          className="size-10 text-paper/60 hover:bg-paper/10 hover:text-paper"
+          aria-label="Log out"
+          title="Log out"
+          onClick={onLogout}
+        >
+          <LogOut className="size-4" />
+        </Button>
+      </div>
+
+      <div className="flex items-end justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <span className="font-mono text-[10.5px] tracking-[0.16em] text-paper/55 uppercase">USDC balance</span>
+          <span className="font-display text-[2.6rem] leading-none tabular-nums">{balance}</span>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          className="size-10 text-paper/60 hover:bg-paper/10 hover:text-paper"
+          aria-label="Refresh balance"
+          title="Refresh balance"
+          onClick={onRefresh}
+        >
+          <RefreshCw className={`size-4 ${balanceLoading ? "animate-spin" : ""}`} />
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          variant="ghost"
+          className="press h-11 rounded-xl bg-paper/10 text-paper ring-1 ring-paper/15 hover:bg-paper/15 hover:text-paper"
+          onClick={onCopy}
+        >
+          {copied ? <Check className="size-4 text-lime" /> : <Copy className="size-4" />}
+          {copied ? "Copied" : "Copy address"}
+        </Button>
+        <Button className="press cta-lime h-11 rounded-xl bg-lime font-semibold text-ink hover:bg-lime" onClick={onAddFunds}>
+          <Plus className="size-4" /> Add funds
+        </Button>
+      </div>
+    </motion.div>
+  );
+}
+
 export function AccountChip() {
   const { pollar, address } = useSolanaAccount();
   const balance = useUsdcBalance();
   const [copied, setCopied] = useState(false);
   if (!pollar.isAuthenticated || !address) return null;
   const email = pollar.getClient().getUserProfile()?.mail;
-  const initial = (email?.[0] ?? "•").toUpperCase();
 
   async function copyAddress() {
     try {
@@ -156,55 +269,16 @@ export function AccountChip() {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3.5 shadow-sm shadow-foreground/[0.03]">
-      <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
-          {initial}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-medium">{email ?? "Your account"}</span>
-          <span className="font-mono text-xs text-muted-foreground" title={address}>
-            {shortAddr(address)}
-          </span>
-        </div>
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="size-10 text-muted-foreground"
-          aria-label="Log out"
-          title="Log out"
-          onClick={() => pollar.logout()}
-        >
-          <LogOut className="size-4" />
-        </Button>
-      </div>
-
-      <div className="flex items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2">
-        <div className="flex flex-col">
-          <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">USDC balance</span>
-          <span className="text-base font-semibold tabular-nums">{balance.value}</span>
-        </div>
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="size-10 text-muted-foreground"
-          aria-label="Refresh balance"
-          title="Refresh balance"
-          onClick={balance.refresh}
-        >
-          <RefreshCw className={`size-4 ${balance.loading ? "animate-spin" : ""}`} />
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" className="h-11 rounded-xl" onClick={copyAddress}>
-          {copied ? <Check className="size-4 text-brand" /> : <Copy className="size-4" />}
-          {copied ? "Copied" : "Copy address"}
-        </Button>
-        <Button variant="secondary" className="h-11 rounded-xl" onClick={() => pollar.openReceiveModal()}>
-          <Plus className="size-4" /> Add funds
-        </Button>
-      </div>
-    </div>
+    <AccountCardView
+      email={email}
+      address={address}
+      balance={balance.value}
+      balanceLoading={balance.loading}
+      copied={copied}
+      onRefresh={balance.refresh}
+      onCopy={copyAddress}
+      onAddFunds={() => pollar.openReceiveModal()}
+      onLogout={() => pollar.logout()}
+    />
   );
 }
