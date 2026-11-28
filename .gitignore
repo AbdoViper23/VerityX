@@ -48,3 +48,7 @@ certificates/
 .idea/
 .vscode/
 *.swp
+
+# Local dev DB fallback (app/lib/server/db.ts)
+.data/
+**/.data/

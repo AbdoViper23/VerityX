@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components off: every page reads live on-chain/DB data; keep classic dynamic rendering.
+  cacheComponents: false,
   turbopack: {
     root: __dirname,
     rules: {
