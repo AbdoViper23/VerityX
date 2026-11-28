@@ -37,9 +37,11 @@ Track progress in `docs/PROGRESS.md` (update it after every milestone; keep it s
 ```
 
 ## Commands (fill in / fix as you go)
-- `anchor build` · `anchor test` · `anchor deploy --provider.cluster devnet`
+- PATH: `~/.cargo/bin` and `~/.local/share/solana/install/active_release/bin` (not on PATH in bash by default)
+- `anchor build` · `npm test` (= `anchor test --validator legacy`; surfpool is not installed) · `anchor deploy --provider.cluster devnet`
 - `npx ts-node scripts/init-config.ts` (creates Config PDA on devnet)
-- `cd app && npm run dev -- --experimental-https` (Pollar needs a secure context; plain http will break DPoP)
+- `cd app && npm run dev` (already passes `--experimental-https`; Pollar needs a secure context; `npm run dev:http` for plain http)
+- Keypairs (outside repo): deployer `~/.config/solana/id.json`, relayer `~/.config/solana/amana-relayer.json`, program `~/.config/solana/amana_escrow-program-keypair.json` (symlinked to `target/deploy/amana_escrow-keypair.json`)
 - After every program change: rebuild, copy IDL + types into `app/lib/anchor/`, redeploy.
 
 ## Hard rules
