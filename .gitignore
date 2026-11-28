@@ -19,6 +19,8 @@ wallet*.json
 target/
 .anchor/
 test-ledger/
+.surfpool/
+.yarn/
 **/*.rs.bk
 
 # --- Node / Next.js ---

@@ -1,0 +1,23 @@
+[toolchain]
+anchor_version = "1.2.2"
+solana_version = "4.1.2"
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+amana_escrow = "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e"
+
+[programs.devnet]
+amana_escrow = "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "npx ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
+
+[hooks]
