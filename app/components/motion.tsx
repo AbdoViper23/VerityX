@@ -164,7 +164,7 @@ export function CountUp({
   return (
     <span className={cn("tabular-nums", className)} aria-label={fmt(value)}>
       <span ref={ref} aria-hidden>
-        {fmt(reduce ? value : from)}
+        {fmt(from)}
       </span>
     </span>
   );
@@ -293,8 +293,10 @@ export function SealText({ text, className, spin = true }: { text: string; class
         <path id="seal-text-path" d="M0 -91 A91 91 0 1 1 -0.01 -91" />
       </defs>
       <g className={spin ? "animate-spin-slower" : undefined} style={{ transformOrigin: "0 0", transformBox: "view-box" }}>
-        <text fill="currentColor" fontSize="8.4" letterSpacing="3.1" className="font-mono font-medium uppercase">
-          <textPath href="#seal-text-path">{text}</textPath>
+        <text fill="currentColor" fontSize="8" className="font-mono font-medium uppercase">
+          <textPath href="#seal-text-path" textLength="566" lengthAdjust="spacing">
+            {text}
+          </textPath>
         </text>
       </g>
     </svg>

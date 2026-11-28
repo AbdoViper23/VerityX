@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, ChevronDown, Clock, Copy, Inbox, Loader2, Plus, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -21,7 +21,7 @@ const WINDOWS = [
   { label: "7 days", minutes: 10080 },
 ];
 
-export function CreateListing({ seller, onCreated }: { seller: string; onCreated: () => void }) {
+function CreateListing({ seller, onCreated }: { seller: string; onCreated: () => void }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ url: string; title: string; total: number } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -172,9 +172,16 @@ function LinkReady({
   onAnother: () => void;
 }) {
   const text = `${result.title} — $${result.total.toFixed(2)}. Pay safely with VerityX: your money is held until delivery. ${result.url}`;
+  const ref = useRef<HTMLElement>(null);
+  // Bring the freshly minted link into view (the form was long).
+  useEffect(() => {
+    const t = setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <motion.section
-      className="flex flex-col"
+      ref={ref}
+      className="flex scroll-mt-20 flex-col"
       initial={{ opacity: 0, y: 24, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -10 }}

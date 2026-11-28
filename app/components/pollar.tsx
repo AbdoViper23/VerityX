@@ -85,7 +85,7 @@ export function LoginCard({
         </Button>
       </div>
       <p className="relative flex items-center justify-center gap-1.5 text-center font-mono text-[10.5px] tracking-[0.08em] text-muted-foreground uppercase">
-        <Lock className="size-3.5" /> Secured by Pollar · no seed phrase · no wallet app
+        <Lock className="size-3.5" /> Secured by Pollar · no seed phrase
       </p>
     </motion.div>
   );

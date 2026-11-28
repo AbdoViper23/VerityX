@@ -105,7 +105,7 @@ export default function Home() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[24rem] lg:mr-0">
-            <Float className="absolute bottom-24 -left-32 z-10 hidden xl:block" delay={1.1}>
+            <Float className="absolute top-28 -left-40 z-10 hidden xl:block" delay={1.1}>
               <WhatsAppBubble />
             </Float>
             <Reveal delay={0.25} y={30}>

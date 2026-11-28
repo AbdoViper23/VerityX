@@ -62,12 +62,16 @@ export function EscrowFlow({ className }: { className?: string }) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   useEffect(() => {
-    if (reduce) return;
+    if (reduce) {
+      // Pin the final "paid out" frame (async so SSR markup still hydrates).
+      const t = setTimeout(() => setStep(3), 0);
+      return () => clearTimeout(t);
+    }
     const t = setInterval(() => setStep((s) => s + 1), 2600);
     return () => clearInterval(t);
   }, [reduce]);
 
-  const phase = reduce ? 3 : step % 4;
+  const phase = step % 4;
   const cycle = Math.floor(step / 4);
   const seal: SealState = phase === 0 ? "open" : phase === 3 ? "released" : "locked";
 
@@ -196,7 +200,7 @@ export function EscrowFlow({ className }: { className?: string }) {
       {/* Caption + progress */}
       <div className="mt-5 flex flex-col gap-3 border-t border-paper/10 pt-4">
         <div className="relative h-11 overflow-hidden" aria-live="polite">
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence initial={false}>
             <motion.p
               key={phase}
               className="absolute inset-0 flex items-start gap-3 text-[15px] leading-snug"
@@ -218,7 +222,7 @@ export function EscrowFlow({ className }: { className?: string }) {
                 <motion.span
                   key={`p-${step}`}
                   className="absolute inset-y-0 left-0 bg-lime"
-                  initial={{ width: reduce ? "100%" : "0%" }}
+                  initial={{ width: "0%" }}
                   animate={{ width: "100%" }}
                   transition={{ duration: 2.6, ease: "linear" }}
                 />
