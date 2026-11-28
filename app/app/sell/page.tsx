@@ -6,9 +6,9 @@ import dynamic from "next/dynamic";
 const SellerApp = dynamic(() => import("./seller-app"), {
   ssr: false,
   loading: () => (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-5">
-      <div className="h-16 w-2/3 animate-pulse rounded-xl bg-muted" />
-      <div className="h-56 animate-pulse rounded-2xl bg-muted" />
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-6">
+      <div className="skeleton h-24 w-3/4 rounded-2xl" />
+      <div className="skeleton h-72 rounded-[1.75rem]" />
     </main>
   ),
 });
