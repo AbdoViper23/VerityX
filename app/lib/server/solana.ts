@@ -255,15 +255,23 @@ export async function sendMarkFunded(orderId: string, o: RawOrder): Promise<stri
   return sendAsRelayer(tx);
 }
 
-/** The exact confirm_delivery instruction the server expects for this order (also used by /api/relay). */
-export async function buildConfirmIx(orderId: string, o: RawOrder): Promise<TransactionInstruction> {
+/**
+ * The exact confirm_delivery instruction the server expects for this order (also used by /api/relay).
+ * `payer` defaults to the relayer; the native courier app passes its own MWA wallet so the courier
+ * signs and pays (that tx never goes through /api/relay).
+ */
+export async function buildConfirmIx(
+  orderId: string,
+  o: RawOrder,
+  payer: PublicKey = getRelayer().publicKey,
+): Promise<TransactionInstruction> {
   const config = await fetchConfig();
   const order = orderPda(orderId);
   const hasCourier = !o.courier.equals(PublicKey.default);
   return getProgram()
     .methods.confirmDelivery()
     .accountsPartial({
-      payer: getRelayer().publicKey,
+      payer,
       deliverySigner: o.deliveryKey,
       config: configPda(),
       order,
@@ -288,13 +296,16 @@ export async function buildConfirmIx(orderId: string, o: RawOrder): Promise<Tran
 
 export const CONFIRM_CU_LIMIT = 300_000;
 
-/** Unsigned confirm_delivery tx with the relayer as fee payer; the courier adds the delivery-key signature. */
-export async function buildConfirmTx(orderId: string, o: RawOrder): Promise<string> {
-  const relayer = getRelayer().publicKey;
+/**
+ * Unsigned confirm_delivery tx. Fee payer = relayer (web courier, co-signed via /api/relay) or,
+ * for the native app, the courier's own wallet. The courier adds the delivery-key signature.
+ */
+export async function buildConfirmTx(orderId: string, o: RawOrder, feePayer?: PublicKey): Promise<string> {
+  const payer = feePayer ?? getRelayer().publicKey;
   const { blockhash, lastValidBlockHeight } = await getConnection().getLatestBlockhash("confirmed");
-  const tx = new Transaction({ feePayer: relayer, blockhash, lastValidBlockHeight })
+  const tx = new Transaction({ feePayer: payer, blockhash, lastValidBlockHeight })
     .add(ComputeBudgetProgram.setComputeUnitLimit({ units: CONFIRM_CU_LIMIT }))
-    .add(await buildConfirmIx(orderId, o));
+    .add(await buildConfirmIx(orderId, o, payer));
   return tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64");
 }
 
