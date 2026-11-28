@@ -4,6 +4,7 @@ import "server-only";
 // on-chain flow can be exercised before the DB exists. Production requires Supabase.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
 import { join } from "path";
 import type { ListingView, OrderMirror, OrderStatus } from "@/lib/amana";
 
@@ -118,15 +119,16 @@ class SupabaseStore implements Store {
   }
 }
 
-/** Dev-only fallback. Single-process, not for production. */
+/** Dev-only fallback. Single-process, not for production. Lives outside the project so the dev watcher ignores it. */
 class FileStore implements Store {
-  private file = join(process.cwd(), ".data", "db.json");
+  private dir = process.env.DEV_DB_DIR || join(tmpdir(), "amana-dev-db");
+  private file = join(this.dir, "db.json");
   private read(): { listings: ListingRow[]; orders: OrderRow[] } {
     if (!existsSync(this.file)) return { listings: [], orders: [] };
     return JSON.parse(readFileSync(this.file, "utf8"));
   }
   private write(d: { listings: ListingRow[]; orders: OrderRow[] }) {
-    mkdirSync(join(process.cwd(), ".data"), { recursive: true });
+    mkdirSync(this.dir, { recursive: true });
     writeFileSync(this.file, JSON.stringify(d, null, 2));
   }
   async insertListing(l: NewListing) {
@@ -172,7 +174,7 @@ export function db(): Store {
   if (url && key) {
     _store = new SupabaseStore(createClient(url, key, { auth: { persistSession: false } }));
   } else if (process.env.NODE_ENV !== "production") {
-    console.warn("[db] SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY not set — using local file store app/.data/db.json (dev only)");
+    console.warn("[db] SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY not set — using a local JSON file store in the OS temp dir (dev only)");
     _store = new FileStore();
   } else {
     throw new Error("Supabase is not configured (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)");
