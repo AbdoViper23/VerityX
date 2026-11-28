@@ -14,14 +14,12 @@ const clientConfig: PollarClientConfig = { apiKey: API_KEY };
 export const pollarConfigured = () => API_KEY.length > 0;
 
 export function PollarShell({ children }: { children: React.ReactNode }) {
+  // Children use usePollar(), which throws outside the provider — never render them unconfigured.
   if (!pollarConfigured()) {
     return (
-      <>
-        <div className="mx-4 mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          Pollar is not configured (NEXT_PUBLIC_POLLAR_API_KEY). Login and payments are disabled.
-        </div>
-        {children}
-      </>
+      <div className="mx-4 mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        Login and payments are unavailable: Pollar is not configured (NEXT_PUBLIC_POLLAR_API_KEY).
+      </div>
     );
   }
   return <PollarProvider client={clientConfig}>{children}</PollarProvider>;

@@ -51,7 +51,7 @@ Create a throwaway page `/spike` in the Next.js app.
 - **Pollar on Solana unusable** → login with Pollar's Solana wallet-standard adapter (Phantom) so Pollar is still the auth layer, and say so in the submission.
 
 ## Pollar dashboard checklist (user does this; values go to `.secrets/SECRETS.local.md`)
-- [ ] Create app → copy **publishable test key** (`pk_...`) → `NEXT_PUBLIC_POLLAR_API_KEY`
+- [x] Create app → copy **publishable test key** (format in 0.12 dashboards: `pub_test_…`, not `pk_`) → `NEXT_PUBLIC_POLLAR_API_KEY`
 - [ ] Enable **Solana** (devnet/test mode) and the **USDC** asset
 - [ ] Wallet provisioning: **AT_LOGIN** (so the buyer has an address right after login)
 - [ ] Login methods: Google + email OTP
