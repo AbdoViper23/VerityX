@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         {children}
         <SiteFooter />
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" richColors theme="light" />
       </body>
     </html>
   );
