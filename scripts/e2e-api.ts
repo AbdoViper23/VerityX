@@ -9,7 +9,8 @@ import {
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import bs58 from "bs58";
-import { loadKeypair, makeConnection } from "./lib";
+import { fetch as undiciFetch } from "undici";
+import { loadKeypair, makeConnection, rpcDispatcher } from "./lib";
 
 const BASE = process.env.BASE || "http://localhost:3001";
 const MINT = new PublicKey(process.env.NEXT_PUBLIC_USDC_MINT || "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU");
@@ -23,11 +24,24 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const links: Record<string, string> = {};
 
 async function api(path: string, body?: unknown) {
-  const res = await fetch(`${BASE}${path}`, {
-    method: body === undefined ? "GET" : "POST",
-    headers: { "content-type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  // Keep-alive pool + retry ONLY on connect timeouts (request never reached the server, so a
+  // POST can't be applied twice).
+  let res;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await undiciFetch(`${BASE}${path}`, {
+        method: body === undefined ? "GET" : "POST",
+        headers: { "content-type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        dispatcher: rpcDispatcher,
+      });
+      break;
+    } catch (e) {
+      const code = (e as { cause?: { code?: string } }).cause?.code;
+      if (code !== "UND_ERR_CONNECT_TIMEOUT" || attempt >= 4) throw e;
+      await sleep(1500);
+    }
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const data: any = await res.json().catch(() => ({}));
   return { status: res.status, data };
@@ -131,6 +145,8 @@ async function main() {
 
   const B = await newOrder(listingB.id);
   console.log("order B (2-min deadline)", B.orderId);
+  const early = await api(`/api/orders/${B.orderId}/refund`, {});
+  expect(early.status === 409, "refund refused before deadline");
 
   const bal = await usdc(buyer.publicKey);
   const need = Number(A.total) + Number(B.total);
@@ -188,8 +204,6 @@ async function main() {
   }
 
   // refund path: B expires after 2 minutes
-  const early = await api(`/api/orders/${B.orderId}/refund`, {});
-  expect(early.status === 409, "refund refused before deadline");
   const buyerBefore = await usdc(buyer.publicKey);
   const wait = B.deadline * 1000 - Date.now() + 5000;
   console.log(`waiting ${Math.ceil(wait / 1000)}s for order B's deadline…`);

@@ -28,7 +28,7 @@ export const RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.
 
 /** The public devnet RPC times out / drops connections now and then: retry network-level failures. */
 // Reuse TLS connections: on slow networks each new handshake can take seconds.
-const rpcDispatcher = new UndiciAgent({ keepAliveTimeout: 60_000, keepAliveMaxTimeout: 600_000, connect: { timeout: 30_000 } });
+export const rpcDispatcher = new UndiciAgent({ keepAliveTimeout: 60_000, keepAliveMaxTimeout: 600_000, connect: { timeout: 30_000 } });
 const fetchWithRetry: typeof fetch = async (input, init) => {
   let lastErr: unknown;
   for (let attempt = 0; attempt < 6; attempt++) {
