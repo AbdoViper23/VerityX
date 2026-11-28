@@ -1,12 +1,12 @@
 # PROGRESS (keep short; update after each milestone)
 
-Last update: Sat 28 Nov ~19:00 Cairo
+Last update: Sat 28 Nov ~22:45 Cairo · project renamed Amana → **VerityX** · repo: github.com/AbdoViper23/VerityX
 
 ## Status
-- [~] M0 Setup — repo, Anchor workspace, Next.js app, LICENSE, README stub done. Pending: GitHub private remote, Vercel, Supabase, `.env.local`, devnet SOL (airdrop rate-limited), buyer USDC
+- [~] M0 Setup — repo + GitHub remote, Anchor, Next.js, Vercel project `verityx`, `.env.local`, devnet SOL done. Pending: Supabase, Pollar key, Helius RPC, dev-buyer USDC
 - [ ] M1 Pollar spike → results below
 - [x] M2 Program deployed to devnet — Program ID: `GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e` (https://explorer.solana.com/address/GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e?cluster=devnet) · Config PDA `3Qo6k9H7eM44L94yWhBcZ3ECnCfQzFHBzNhUkdgoFJQD` (init tx `3w52ErbEj8C4Bk2KzBfgjmRommr5hzaSM6r6eZYivXo7gePfyhgMNqUHTDLR9wYeY4iy14vm6y53bFkT4onqGc8M`) · fee 150 bps · 12 tests green
-- [ ] M3 App skeleton + API
+- [~] M3 App + API — all routes + /api/relay validation + pages /sell /p /o /courier built; `scripts/e2e-api.ts` verified on devnet: create ([tx](https://explorer.solana.com/tx/51QFHtk7XCfS26onNXidxLsSmd35QzL4b5gKSx2NrtB6AmufdjokbRxmrT2F8DkcEQ8nHtv62M6ro9F6mXJZR9Xz?cluster=devnet)) and expiry refund ([tx](https://explorer.solana.com/tx/2KyxQkzL1RvYWgUdzfWWE3NqDVMVB2pTTrvSHCbtdT8BufKD4hhradPnL3oFXo5uGiLqytQi6xmpmLfV3PrtGvc6?cluster=devnet)). Fund/confirm pending dev-buyer USDC. DB uses a dev-only JSON fallback until Supabase keys exist.
 - [ ] M4 End-to-end on Vercel — URL: `TBD`
 - [ ] M5 Polish
 - [ ] M6 Video + README — Video: `TBD`
@@ -25,6 +25,8 @@ Status: **code research done; live run blocked — `app/.env.local` / `NEXT_PUBL
 ## Decisions log
 - Toolchain: Anchor 1.2.2 + Solana 4.1.2 (recommended pair). Tests run with `--validator legacy`.
 - Treasury = dedicated keypair `8AR9jzUWJHmkuKLMscKAuZxpP4pMHfUquDkTvomtGvbe` (must differ from seller/buyer).
+- Relay hardening beyond spec: only `SetComputeUnitLimit` ≤ 400k allowed (no `SetComputeUnitPrice`, so the relayer can't be drained via priority fees).
+- Rename: crate/IDL `verityx_escrow`, same program ID (discriminators don't depend on the program name).
 - Public keys: deployer/admin `Bp9kQXWF651rXs1X1TkZYFCHEyxTB1qbPVH79zRHz3Qn`, relayer/authority `AM9pdNNE4d5wMSpa6BCXxH6Tpz4eUiooB72c4Mat3Fe9`.
 
 ## Known issues / limitations
