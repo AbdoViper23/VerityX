@@ -14,6 +14,7 @@ import {
 } from "@solana/web3.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, getAccount } from "@solana/spl-token";
 import bs58 from "bs58";
+import { Agent as UndiciAgent, fetch as undiciFetch } from "undici";
 import { readFileSync } from "fs";
 import { homedir } from "os";
 import idl from "@/lib/anchor/verityx_escrow.json";
@@ -32,15 +33,26 @@ import {
 
 const RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
 
-/** The public devnet RPC drops connections now and then; retry network-level failures. */
+// Reuse TLS connections to the RPC: on slow networks each new handshake can take seconds.
+const rpcDispatcher = new UndiciAgent({
+  keepAliveTimeout: 60_000,
+  keepAliveMaxTimeout: 600_000,
+  connect: { timeout: 30_000 },
+  connections: 16,
+});
+
+/** The RPC drops connections now and then; retry network-level failures over a keep-alive pool. */
 const fetchWithRetry: typeof fetch = async (input, init) => {
   let lastErr: unknown;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     try {
-      return await fetch(input, init);
+      return (await undiciFetch(input as string, {
+        ...(init as object),
+        dispatcher: rpcDispatcher,
+      } as Parameters<typeof undiciFetch>[1])) as unknown as Response;
     } catch (e) {
       lastErr = e;
-      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+      await new Promise((r) => setTimeout(r, 750 * (attempt + 1)));
     }
   }
   throw lastErr;
@@ -48,7 +60,47 @@ const fetchWithRetry: typeof fetch = async (input, init) => {
 
 let _conn: Connection | null = null;
 export function getConnection() {
-  return (_conn ??= new Connection(RPC_URL, { commitment: "confirmed", fetch: fetchWithRetry }));
+  return (_conn ??= new Connection(RPC_URL, {
+    commitment: "confirmed",
+    fetch: fetchWithRetry,
+    disableRetryOnRateLimit: false,
+  }));
+}
+
+/**
+ * Broadcast a fully-signed tx over HTTP and poll for `confirmed` (no WebSocket — flaky on some
+ * networks), re-sending every few seconds until it lands or its blockhash expires.
+ */
+export async function sendAndConfirm(tx: Transaction, lastValidBlockHeight?: number): Promise<string> {
+  const conn = getConnection();
+  const raw = tx.serialize();
+  const sig = await conn.sendRawTransaction(raw, { skipPreflight: false, maxRetries: 3 });
+  const started = Date.now();
+  let lastSend = Date.now();
+  while (Date.now() - started < 90_000) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const st = (await conn.getSignatureStatuses([sig])).value[0];
+    if (st?.err) throw Object.assign(new Error(`transaction failed: ${JSON.stringify(st.err)}`), { signature: sig });
+    if (st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized") return sig;
+    if (lastValidBlockHeight !== undefined && (await conn.getBlockHeight("confirmed")) > lastValidBlockHeight) {
+      throw Object.assign(new Error("transaction expired (blockhash) before confirming"), { signature: sig });
+    }
+    if (Date.now() - lastSend > 4000) {
+      lastSend = Date.now();
+      await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => {});
+    }
+  }
+  throw Object.assign(new Error("transaction not confirmed in 90s"), { signature: sig });
+}
+
+/** Sign a relayer-only tx (fee payer = relayer) with a fresh blockhash and send it. */
+async function sendAsRelayer(tx: Transaction): Promise<string> {
+  const relayer = getRelayer();
+  const { blockhash, lastValidBlockHeight } = await getConnection().getLatestBlockhash("confirmed");
+  tx.feePayer = relayer.publicKey;
+  tx.recentBlockhash = blockhash;
+  tx.sign(relayer);
+  return sendAndConfirm(tx, lastValidBlockHeight);
 }
 
 let _relayer: Keypair | null = null;
@@ -163,7 +215,7 @@ export async function sendCreateOrder(args: {
   const program = getProgram();
   const config = await fetchConfig();
   const order = orderPda(args.orderId);
-  return program.methods
+  const tx = await program.methods
     .createOrder(
       Array.from(uuidToBytes(args.orderId)),
       new BN(args.price),
@@ -185,11 +237,12 @@ export async function sendCreateOrder(args: {
       associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
       systemProgram: SystemProgram.programId,
     })
-    .rpc();
+    .transaction();
+  return sendAsRelayer(tx);
 }
 
 export async function sendMarkFunded(orderId: string, o: RawOrder): Promise<string> {
-  return getProgram()
+  const tx = await getProgram()
     .methods.markFunded()
     .accountsPartial({
       payer: getRelayer().publicKey,
@@ -198,7 +251,8 @@ export async function sendMarkFunded(orderId: string, o: RawOrder): Promise<stri
       vault: vaultOf(orderId, o.mint),
       tokenProgram: TOKEN_PROGRAM_ID,
     })
-    .rpc();
+    .transaction();
+  return sendAsRelayer(tx);
 }
 
 /** The exact confirm_delivery instruction the server expects for this order (also used by /api/relay). */
@@ -263,20 +317,22 @@ function refundAccounts(orderId: string, o: RawOrder, config: ConfigView) {
 
 export async function sendRefund(orderId: string, o: RawOrder): Promise<string> {
   const config = await fetchConfig();
-  return getProgram()
+  const tx = await getProgram()
     .methods.refund()
     .accountsPartial({ payer: getRelayer().publicKey, ...refundAccounts(orderId, o, config) })
-    .rpc();
+    .transaction();
+  return sendAsRelayer(tx);
 }
 
 export async function sendCancel(orderId: string, o: RawOrder): Promise<string> {
   const config = await fetchConfig();
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { authorityReceiver, ...accounts } = refundAccounts(orderId, o, config);
-  return getProgram()
+  const tx = await getProgram()
     .methods.cancelOrder()
     .accountsPartial({ authority: getRelayer().publicKey, ...accounts })
-    .rpc();
+    .transaction();
+  return sendAsRelayer(tx);
 }
 
 /** Turn Anchor/RPC errors into a short message for the client. */

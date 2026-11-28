@@ -6,8 +6,9 @@ Last update: Sat 28 Nov ~22:45 Cairo · project renamed Amana → **VerityX** ·
 - [~] M0 Setup — repo + GitHub remote, Anchor, Next.js, Vercel project `verityx`, `.env.local`, devnet SOL done. Pending: Supabase, Pollar key, Helius RPC, dev-buyer USDC
 - [ ] M1 Pollar spike → results below
 - [x] M2 Program deployed to devnet — Program ID: `GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e` (https://explorer.solana.com/address/GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e?cluster=devnet) · Config PDA `3Qo6k9H7eM44L94yWhBcZ3ECnCfQzFHBzNhUkdgoFJQD` (init tx `3w52ErbEj8C4Bk2KzBfgjmRommr5hzaSM6r6eZYivXo7gePfyhgMNqUHTDLR9wYeY4iy14vm6y53bFkT4onqGc8M`) · fee 150 bps · 12 tests green
-- [~] M3 App + API — all routes + /api/relay validation + pages /sell /p /o /courier built; `scripts/e2e-api.ts` verified on devnet: create ([tx](https://explorer.solana.com/tx/51QFHtk7XCfS26onNXidxLsSmd35QzL4b5gKSx2NrtB6AmufdjokbRxmrT2F8DkcEQ8nHtv62M6ro9F6mXJZR9Xz?cluster=devnet)) and expiry refund ([tx](https://explorer.solana.com/tx/2KyxQkzL1RvYWgUdzfWWE3NqDVMVB2pTTrvSHCbtdT8BufKD4hhradPnL3oFXo5uGiLqytQi6xmpmLfV3PrtGvc6?cluster=devnet)). Fund/confirm pending dev-buyer USDC. DB uses a dev-only JSON fallback until Supabase keys exist.
-- [ ] M4 End-to-end on Vercel — URL: `TBD`
+- [x] M3 App + API — routes, /api/relay validation, pages /sell /p /o /courier. **Golden path verified on devnet** via `scripts/e2e-api.ts` (seller +0.985, courier +0.20, treasury +0.015; relay rejected missing sig / priority-fee / redirected payout):
+  create [5S4832…](https://explorer.solana.com/tx/5S4832uGTgUrm4mnztQneFCswgfkgEkedRfcys6xS3S1PxYkuAVh8QXUToKGoehrVNXrnNyXQJMFH8DHhniHWSK9?cluster=devnet) · fund [3mAMy6…](https://explorer.solana.com/tx/3mAMy64runkPhxUZwGny3b9ChaCSuzZ3BJ8CnEhXFM63ZVR6CdMHtbrTej9sBw1NzRmJ6c9JkNKtfA77qLtpZQAt?cluster=devnet) · confirm [4aAgmn…](https://explorer.solana.com/tx/4aAgmnP5veGLXFek7JHkNXncMVmjfxq4cEHUczgCqmdohqhhk8EpvA2U1iLVKysYf1PcoKcRDB7YzSoTqAivvY6J?cluster=devnet) · refund [1eYo3W…](https://explorer.solana.com/tx/1eYo3Wedk9BNUBZ6pc9aRP3uignAtA582oq2VGVaxeZvtkXDM37cD699AjBmUDY2fPv5HiXeqi2tPxQUnCRStkU?cluster=devnet)
+- [~] M4 End-to-end on Vercel — URL: https://verityx-protocol.vercel.app (auto-deploys from GitHub `main`, root `app/`). Pending: Supabase + Pollar key.
 - [ ] M5 Polish
 - [ ] M6 Video + README — Video: `TBD`
 - [ ] M7 Submitted
@@ -30,5 +31,6 @@ Status: **code research done; live run blocked — `app/.env.local` / `NEXT_PUBL
 - Public keys: deployer/admin `Bp9kQXWF651rXs1X1TkZYFCHEyxTB1qbPVH79zRHz3Qn`, relayer/authority `AM9pdNNE4d5wMSpa6BCXxH6Tpz4eUiooB72c4Mat3Fe9`.
 
 ## Known issues / limitations
+- This dev machine's network takes ~6 s per new TLS handshake to RPC hosts → server/scripts use an undici keep-alive pool + retries, and confirm over HTTP polling (no WebSocket).
 - Devnet faucet rate-limits CLI airdrops → use https://faucet.solana.com.
 - `next dev --experimental-https` can't install mkcert's CA without sudo → certs generated without `-install` (`npm run certs`), browser shows a cert warning until the user runs `mkcert -install`. Note `http://localhost` is already a secure context on desktop; HTTPS matters for phones on the LAN.

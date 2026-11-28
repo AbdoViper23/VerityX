@@ -69,8 +69,16 @@ async function payVault(orderPda: string, amount: number) {
       );
       t.sign(buyer);
       const sig = await conn.sendRawTransaction(t.serialize(), { maxRetries: 5 });
-      await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
-      return sig;
+      // Poll over HTTP (WebSocket confirmations are flaky on this network).
+      for (let i = 0; i < 60; i++) {
+        await sleep(1500);
+        const st = (await conn.getSignatureStatuses([sig])).value[0];
+        if (st?.err) throw new Error(`payment failed: ${JSON.stringify(st.err)}`);
+        if (st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized") return sig;
+        if (i % 3 === 2) await conn.sendRawTransaction(t.serialize(), { skipPreflight: true, maxRetries: 0 }).catch(() => {});
+        if ((await conn.getBlockHeight("confirmed")) > lastValidBlockHeight) throw new Error("payment blockhash expired");
+      }
+      throw new Error("payment not confirmed in 90s");
     } catch (e) {
       if (attempt >= 4) throw e;
       console.log(`  (payment retry ${attempt + 1}: ${(e as Error).message.split("\n")[0]})`);

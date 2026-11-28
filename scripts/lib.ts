@@ -4,6 +4,7 @@ import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import { existsSync, readFileSync } from "fs";
 import { homedir } from "os";
 import { join, resolve } from "path";
+import { Agent as UndiciAgent, fetch as undiciFetch } from "undici";
 import idl from "../target/idl/verityx_escrow.json";
 import type { VerityxEscrow } from "../target/types/verityx_escrow";
 
@@ -26,11 +27,16 @@ export const env = (name: string, fallback?: string): string => {
 export const RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
 
 /** The public devnet RPC times out / drops connections now and then: retry network-level failures. */
+// Reuse TLS connections: on slow networks each new handshake can take seconds.
+const rpcDispatcher = new UndiciAgent({ keepAliveTimeout: 60_000, keepAliveMaxTimeout: 600_000, connect: { timeout: 30_000 } });
 const fetchWithRetry: typeof fetch = async (input, init) => {
   let lastErr: unknown;
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
-      return await fetch(input, init);
+      return (await undiciFetch(input as string, {
+        ...(init as object),
+        dispatcher: rpcDispatcher,
+      } as Parameters<typeof undiciFetch>[1])) as unknown as Response;
     } catch (e) {
       lastErr = e;
       await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
