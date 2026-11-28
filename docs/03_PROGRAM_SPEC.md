@@ -102,7 +102,9 @@ Signer: `authority` (backend calls it after verifying the seller's session).
 Same accounts as `refund`. Checks: `status == Created || status == Funded`. Effects: refund whole vault to buyer; close vault; `cancelled_count += 1`; status=Cancelled. Emit `OrderCancelled`.
 
 ## Errors (`#[error_code] AmanaError`)
-`FeeTooHigh, InvalidAmount, InvalidDeadline, InvalidDeliveryKey, SameBuyerSeller, Unauthorized, InvalidStatus, InsufficientDeposit, WrongDeliveryKey, DeadlineNotReached, WrongCourier, MathOverflow`
+`FeeTooHigh, InvalidAmount, InvalidDeadline, InvalidDeliveryKey, SameBuyerSeller, Unauthorized, InvalidStatus, InsufficientDeposit, WrongDeliveryKey, DeadlineNotReached, WrongCourier, MathOverflow, WrongMint, DuplicateParticipant`
+
+**Implementation notes (as built):** `create_order` also rejects `seller`/`buyer` == `config.treasury` and a courier equal to seller/buyer/treasury (`DuplicateParticipant`), because Anchor 1.x rejects duplicate mutable accounts and such an order could never settle. `cancel_order` sends vault rent to the signing `authority` (no separate `authority_receiver`). `refund`/`cancel_order` take a `buyer_owner` (address = `order.buyer`) for the buyer ATA `init_if_needed`.
 
 ## Events
 `OrderCreated, OrderFunded, OrderDelivered, OrderRefunded, OrderCancelled` — each includes `order_id`, relevant pubkeys/amounts and timestamp. The app can rely on fetching accounts instead of parsing events if short on time.

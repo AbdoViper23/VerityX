@@ -5,7 +5,7 @@ Last update: Sat 28 Nov ~17:45 Cairo
 ## Status
 - [~] M0 Setup — repo, Anchor workspace, Next.js app, LICENSE, README stub done. Pending: GitHub private remote, Vercel, Supabase, `.env.local`, devnet SOL (airdrop rate-limited), buyer USDC
 - [ ] M1 Pollar spike → results below
-- [ ] M2 Program deployed — Program ID (reserved, not deployed): `GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e`
+- [~] M2 Program — all 7 instructions done, 12 localnet tests green, IDL copied to `app/lib/anchor/`, `init-config` verified on a local validator (cloned devnet USDC). **Blocked: deploy needs ~5 SOL on deployer.** Program ID: `GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e`
 - [ ] M3 App skeleton + API
 - [ ] M4 End-to-end on Vercel — URL: `TBD`
 - [ ] M5 Polish
@@ -24,6 +24,7 @@ Status: **code research done; live run blocked — `app/.env.local` / `NEXT_PUBL
 
 ## Decisions log
 - Toolchain: Anchor 1.2.2 + Solana 4.1.2 (recommended pair). Tests run with `--validator legacy`.
+- Treasury = dedicated keypair `8AR9jzUWJHmkuKLMscKAuZxpP4pMHfUquDkTvomtGvbe` (must differ from seller/buyer).
 - Public keys: deployer/admin `Bp9kQXWF651rXs1X1TkZYFCHEyxTB1qbPVH79zRHz3Qn`, relayer/authority `AM9pdNNE4d5wMSpa6BCXxH6Tpz4eUiooB72c4Mat3Fe9`.
 
 ## Known issues / limitations

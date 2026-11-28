@@ -39,7 +39,9 @@ Track progress in `docs/PROGRESS.md` (update it after every milestone; keep it s
 ## Commands (fill in / fix as you go)
 - PATH: `~/.cargo/bin` and `~/.local/share/solana/install/active_release/bin` (not on PATH in bash by default)
 - `anchor build` · `npm test` (= `anchor test --validator legacy`; surfpool is not installed) · `anchor deploy --provider.cluster devnet`
-- `npx ts-node scripts/init-config.ts` (creates Config PDA on devnet)
+- `npm run deploy:devnet` (always rebuilds WITHOUT `short-deadline` first, then deploys)
+- `npx tsx scripts/init-config.ts` (creates Config PDA on devnet; idempotent) · `npx tsx scripts/fund-demo.ts [addr…]` (balances + airdrop attempt). Scripts read `app/.env.local`; `SOLANA_RPC_URL` overrides the RPC.
+- Treasury keypair: `~/.config/solana/amana-treasury.json` (`8AR9jzUWJHmkuKLMscKAuZxpP4pMHfUquDkTvomtGvbe`)
 - `cd app && npm run dev` (already passes `--experimental-https`; Pollar needs a secure context; `npm run dev:http` for plain http)
 - Keypairs (outside repo): deployer `~/.config/solana/id.json`, relayer `~/.config/solana/amana-relayer.json`, program `~/.config/solana/amana_escrow-program-keypair.json` (symlinked to `target/deploy/amana_escrow-keypair.json`)
 - After every program change: rebuild, copy IDL + types into `app/lib/anchor/`, redeploy.
