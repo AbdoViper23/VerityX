@@ -19,6 +19,13 @@ Sources:
 - **HTTPS required** (DPoP uses `SubtleCrypto` + `crypto.randomUUID`, secure context only). Use `next dev --experimental-https` locally; deploy to Vercel early.
 - Per-app config (enabled assets, wallet provisioning, sponsorship) lives in the **Pollar dashboard** — the user must set it up (see checklist below).
 
+## Verified from `node_modules/@pollar/*` 0.12.0 types (28 Nov)
+- Solana transfer: `sendPayment({ chain: 'SOLANA', destination, amount, mint })` (also on `usePollar()`), amount = integer base units as string, embedded wallets only, single server call `POST /v3/wallet/solana/transfer {to, amount, mint, idempotencyKey}` → `{signature, status, sponsored}`.
+- `signSolanaTransaction(base64)` → external (SIWS) wallets only.
+- `<SendModal>` props: `{ onClose }` only — cannot prefill.
+- Balance records: `{ chain, code, issuer /* mint on Solana */, decimals, balance, available, sponsored }`.
+- `/charges` = Pollar Pay POS (custodial pool wallet) — not usable for an on-chain escrow.
+
 ## Our integration (designed around the known limits)
 | Who | Pollar role |
 |---|---|

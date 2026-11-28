@@ -12,13 +12,15 @@ Last update: Sat 28 Nov ~17:45 Cairo
 - [ ] M6 Video + README — Video: `TBD`
 - [ ] M7 Submitted
 
-## Pollar spike results
-- A login/address:
-- B token/mint shown:
-- C programmatic transfer (API name, fee sponsored?):
-- D off-curve recipient (owner vs ATA):
-- E arbitrary signing:
-- Decision:
+## Pollar spike results (page: `/spike`, `@pollar/core`/`react` 0.12.0)
+Status: **code research done; live run blocked — `app/.env.local` / `NEXT_PUBLIC_POLLAR_API_KEY` not provided yet.**
+- A login/address: API = `usePollar().login({provider:'google'|'email'…})` / `openLoginModal()`; Solana address = `wallets.find(w => w.chain === 'SOLANA')?.address` (or `useChains().primaryAddress`). `createWallet()` if provisioning is ON_DEMAND. Live: _pending_
+- B token/mint shown: balances via `refreshWalletBalance()` → `walletBalance.data.balances[]` (`chain`, `code`, `issuer` = mint, `decimals`, `sponsored`); `null` balance = unreadable. Spike also reads RPC token accounts to compare mints. Live: _pending_
+- C programmatic transfer: **exists** — `sendPayment({ chain:'SOLANA', destination, amount /*base units string*/, mint })` → `POST /v3/wallet/solana/transfer` (single server-side call, **embedded/Google/email wallets only**). Fee fronted by app GAS wallet when the token is marked sponsored; README says token accounts are created for the recipient. Returns `SubmitOutcome {status, hash}`. `<SendModal>` takes only `onClose` (no prefill). Live: _pending_
+- D off-curve recipient: unknown from types (no `allowOwnerOffCurve` option). Spike sends 0.01 USDC to (a) a PDA owner, (b) its ATA, and prints owner/token-account deltas from the parsed tx. ⚠️ (b) can strand funds if Pollar derives an ATA *of the ATA* — only test with 0.01. Live: _pending_
+- E arbitrary signing: `client.signSolanaTransaction(base64)` exists but is documented for **external (SIWS/Phantom) wallets only** ("throws when the session has no external Solana wallet"). Embedded wallet: expected **no**. Live: _pending_
+- solawise reference: Pollar for email login + modals (send/receive/balance/history/ramps); custom Anchor ixs signed with **Phantom**; no programmatic `sendPayment`. Uses publishable test-mode key, Solana "testnet" in dashboard = devnet, Circle devnet USDC mint, allowed origin `http://localhost:3000`.
+- Decision (provisional, confirm after live run): buyer pays with `sendPayment` to the **Order PDA as owner** (Pollar creates/uses its ATA). If D(a) fails → pass-through deposit via relayer (decision tree). Buyer never signs program ixs (E not needed).
 
 ## Decisions log
 - Toolchain: Anchor 1.2.2 + Solana 4.1.2 (recommended pair). Tests run with `--validator legacy`.
@@ -26,3 +28,4 @@ Last update: Sat 28 Nov ~17:45 Cairo
 
 ## Known issues / limitations
 - Devnet faucet rate-limits CLI airdrops → use https://faucet.solana.com.
+- `next dev --experimental-https` can't install mkcert's CA without sudo → certs generated without `-install` (`npm run certs`), browser shows a cert warning until the user runs `mkcert -install`. Note `http://localhost` is already a secure context on desktop; HTTPS matters for phones on the LAN.
