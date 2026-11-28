@@ -1,0 +1,48 @@
+# --- Secrets (never commit) ---
+.secrets/
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Keypairs / wallets
+*-keypair.json
+**/*-keypair.json
+id.json
+**/id.json
+*.keypair
+wallet*.json
+
+# --- Anchor / Rust ---
+target/
+.anchor/
+test-ledger/
+**/*.rs.bk
+
+# --- Node / Next.js ---
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+out/
+.vercel/
+**/.vercel/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Local HTTPS certs (next dev --experimental-https) ---
+certificates/
+**/certificates/
+*.pem
+
+# --- OS / editor ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
