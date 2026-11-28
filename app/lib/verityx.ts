@@ -3,7 +3,7 @@ import { PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 
 export const PROGRAM_ID = new PublicKey(
-  process.env.NEXT_PUBLIC_AMANA_PROGRAM_ID || "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e",
+  process.env.NEXT_PUBLIC_VERITYX_PROGRAM_ID || "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e",
 );
 export const USDC_MINT = new PublicKey(
   process.env.NEXT_PUBLIC_USDC_MINT || "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
@@ -73,7 +73,7 @@ export function decodeQr(text: string): QrPayload | null {
   return null;
 }
 
-export const deliveryStorageKey = (orderId: string) => `amana:delivery:${orderId}`;
+export const deliveryStorageKey = (orderId: string) => `verityx:delivery:${orderId}`;
 
 /** Public, JSON-safe view of an on-chain order returned by the API. */
 export type OrderView = {

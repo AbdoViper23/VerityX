@@ -1,4 +1,4 @@
--- Amana: listings + order mirror. On-chain state is the source of truth for money and status.
+-- VerityX: listings + order mirror. On-chain state is the source of truth for money and status.
 -- Accessed only from server routes with the service role key (no client access, RLS on with no policies).
 
 create table if not exists public.listings (

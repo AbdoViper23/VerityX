@@ -4,8 +4,8 @@ import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import { existsSync, readFileSync } from "fs";
 import { homedir } from "os";
 import { join, resolve } from "path";
-import idl from "../target/idl/amana_escrow.json";
-import type { AmanaEscrow } from "../target/types/amana_escrow";
+import idl from "../target/idl/verityx_escrow.json";
+import type { VerityxEscrow } from "../target/types/verityx_escrow";
 
 const envFile = resolve(__dirname, "../app/.env.local");
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -25,15 +25,15 @@ export const env = (name: string, fallback?: string): string => {
 
 export const RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
 export const DEPLOYER_PATH = process.env.DEPLOYER_KEYPAIR_PATH || "~/.config/solana/id.json";
-export const RELAYER_PATH = process.env.RELAYER_KEYPAIR_PATH || "~/.config/solana/amana-relayer.json";
-export const TREASURY_PATH = process.env.TREASURY_KEYPAIR_PATH || "~/.config/solana/amana-treasury.json";
+export const RELAYER_PATH = process.env.RELAYER_KEYPAIR_PATH || "~/.config/solana/verityx-relayer.json";
+export const TREASURY_PATH = process.env.TREASURY_KEYPAIR_PATH || "~/.config/solana/verityx-treasury.json";
 
 export function getProgram(payer: Keypair) {
   const connection = new Connection(RPC_URL, "confirmed");
   const provider = new anchor.AnchorProvider(connection, new anchor.Wallet(payer), {
     commitment: "confirmed",
   });
-  return new anchor.Program<AmanaEscrow>(idl as AmanaEscrow, provider);
+  return new anchor.Program<VerityxEscrow>(idl as VerityxEscrow, provider);
 }
 
 export const configPda = (programId: PublicKey) =>

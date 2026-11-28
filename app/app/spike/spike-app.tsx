@@ -19,9 +19,9 @@ const RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.devnet.so
 const DEFAULT_MINT =
   process.env.NEXT_PUBLIC_USDC_MINT || "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
-// Any program id works for deriving an off-curve owner; use the Amana program id if set.
+// Any program id works for deriving an off-curve owner; use the VerityX program id if set.
 const PDA_PROGRAM_ID = new PublicKey(
-  process.env.NEXT_PUBLIC_AMANA_PROGRAM_ID || "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e",
+  process.env.NEXT_PUBLIC_VERITYX_PROGRAM_ID || "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e",
 );
 
 // Module-scope config: the provider locks the client at first render.
@@ -199,7 +199,7 @@ function Spike() {
         new TransactionInstruction({
           programId: MEMO_PROGRAM_ID,
           keys: [{ pubkey: payer, isSigner: true, isWritable: false }],
-          data: new TextEncoder().encode("amana spike") as Buffer,
+          data: new TextEncoder().encode("verityx spike") as Buffer,
         }),
       );
       const b64 = tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64");

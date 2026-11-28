@@ -1,7 +1,7 @@
 # 01 — Product
 
 ## Name
-**Amana** (Arabic "أمانة": trust / something held in safekeeping). Tagline: *"Pay strangers online like it's cash on delivery."*
+**VerityX** — verified, trust-minimised checkout for social commerce. Tagline: *"Pay strangers online like it's cash on delivery."*
 
 ## Problem
 Millions of small sellers sell through WhatsApp and Instagram DMs. Buyers are afraid to prepay (scams are common); sellers are afraid to ship first (buyers refuse or vanish). Result: cash-on-delivery everywhere, couriers carrying cash, failed deliveries, no portable seller reputation.

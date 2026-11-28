@@ -14,11 +14,11 @@ Mobile-first. Buyers and couriers open everything on phones. Keep pages fast and
 | `/spike` | dev | Pollar spike page (delete before submission or hide) |
 
 ### OG / link preview (important for WhatsApp)
-`/p/[listingId]` must export `generateMetadata` with `og:title` ("Lucía's Sneakers — $43 · Protected by Amana"), `og:description`, `og:image` (product image or a generated `/api/og` image via `next/og`). WhatsApp shows this when the seller pastes the link.
+`/p/[listingId]` must export `generateMetadata` with `og:title` ("Lucía's Sneakers — $43 · Protected by VerityX"), `og:description`, `og:image` (product image or a generated `/api/og` image via `next/og`). WhatsApp shows this when the seller pastes the link.
 
 ### Buyer pay flow (client)
 1. `login()` via Pollar → get Solana address.
-2. Generate `Keypair.generate()` → store `{orderId?, secretKey(base58)}` in `localStorage` under `amana:delivery:<orderId>` (write after the order id is known; keep a pending slot before).
+2. Generate `Keypair.generate()` → store `{orderId?, secretKey(base58)}` in `localStorage` under `verityx:delivery:<orderId>` (write after the order id is known; keep a pending slot before).
 3. `POST /api/orders` → `{orderId, orderPda, vaultAta, total, mint}`.
 4. Pollar transfer of `total` to the vault (see `04_POLLAR.md` decision tree for recipient form).
 5. Poll `POST /api/orders/:id/sync` every 2s (max ~60s) until status Funded → redirect `/o/:orderId`.
@@ -59,7 +59,7 @@ USD price → base units: `Math.round(usd * 1_000_000)` as `BN`. Display with 2 
 ## 5. Relayer validation for `/api/relay` (must implement)
 Reject unless ALL hold:
 - `tx.feePayer` equals relayer pubkey; the relayer signature slot is empty (we sign last).
-- Instructions: optional ComputeBudget ixs + **exactly one** ix whose `programId == AMANA_PROGRAM_ID` and whose data starts with the Anchor discriminator of `confirm_delivery`.
+- Instructions: optional ComputeBudget ixs + **exactly one** ix whose `programId == VERITYX_PROGRAM_ID` and whose data starts with the Anchor discriminator of `confirm_delivery`.
 - That ix's accounts match what the server derives for the given `orderId` (order PDA, vault, ATAs for order.seller/courier/config.treasury/order.buyer, authority receiver). Easiest: rebuild the expected ix server-side and compare account metas + data byte-for-byte.
 - The delivery signer signature is present and valid.
 Rate-limit by IP (simple in-memory map is fine for a hackathon).

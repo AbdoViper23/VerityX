@@ -3,7 +3,7 @@ import "server-only";
 // transaction that is byte-identical (program, accounts, data) to the one the server derives for
 // this order, with the relayer as fee payer and a valid delivery-key signature already present.
 import { ComputeBudgetProgram, Transaction } from "@solana/web3.js";
-import { PROGRAM_ID } from "@/lib/amana";
+import { PROGRAM_ID } from "@/lib/verityx";
 import { buildConfirmIx, getRelayer, type RawOrder } from "@/lib/server/solana";
 
 export class RelayError extends Error {}
@@ -33,8 +33,8 @@ export async function validateConfirmTx(orderId: string, order: RawOrder, b64: s
   if (deliverySig.signature === null) throw new RelayError("missing delivery key signature");
   if (!tx.verifySignatures(false)) throw new RelayError("invalid signature");
 
-  // 3. instructions: optional SetComputeUnitLimit (capped; no priority fee) + exactly one amana ix
-  const amanaIxs = [];
+  // 3. instructions: optional SetComputeUnitLimit (capped; no priority fee) + exactly one verityx ix
+  const verityxIxs = [];
   for (const ix of tx.instructions) {
     if (ix.programId.equals(ComputeBudgetProgram.programId)) {
       if (ix.data[0] !== SET_CU_LIMIT || ix.data.length !== 5) throw new RelayError("only SetComputeUnitLimit is allowed");
@@ -42,14 +42,14 @@ export async function validateConfirmTx(orderId: string, order: RawOrder, b64: s
       continue;
     }
     if (!ix.programId.equals(PROGRAM_ID)) throw new RelayError(`unexpected program ${ix.programId.toBase58()}`);
-    amanaIxs.push(ix);
+    verityxIxs.push(ix);
   }
-  if (amanaIxs.length !== 1) throw new RelayError("expected exactly one amana instruction");
+  if (verityxIxs.length !== 1) throw new RelayError("expected exactly one verityx instruction");
 
-  // 4. the amana ix must equal the server-derived confirm_delivery ix (data + account list).
+  // 4. the verityx ix must equal the server-derived confirm_delivery ix (data + account list).
   //    Signer/writable flags are merged at message level, so compare keys by address and order.
   const expected = await buildConfirmIx(orderId, order);
-  const got = amanaIxs[0];
+  const got = verityxIxs[0];
   if (!Buffer.from(got.data).equals(Buffer.from(expected.data))) throw new RelayError("instruction data mismatch");
   if (got.keys.length !== expected.keys.length) throw new RelayError("account list length mismatch");
   got.keys.forEach((k, i) => {

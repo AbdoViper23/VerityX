@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Amana — protected checkout",
+  title: "VerityX — protected checkout",
   description: "Escrow payment links for WhatsApp and Instagram sellers, settled on Solana.",
 };
 

@@ -16,8 +16,8 @@ import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, getAccount } from "@sola
 import bs58 from "bs58";
 import { readFileSync } from "fs";
 import { homedir } from "os";
-import idl from "@/lib/anchor/amana_escrow.json";
-import type { AmanaEscrow } from "@/lib/anchor/amana_escrow";
+import idl from "@/lib/anchor/verityx_escrow.json";
+import type { VerityxEscrow } from "@/lib/anchor/verityx_escrow";
 import {
   ataOf,
   configPda,
@@ -28,7 +28,7 @@ import {
   type OrderStatus,
   type OrderView,
   type Reputation,
-} from "@/lib/amana";
+} from "@/lib/verityx";
 
 const RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
 
@@ -68,8 +68,8 @@ export function getRelayer(): Keypair {
   return (_relayer = Keypair.fromSecretKey(secret));
 }
 
-let _program: Program<AmanaEscrow> | null = null;
-export function getProgram(): Program<AmanaEscrow> {
+let _program: Program<VerityxEscrow> | null = null;
+export function getProgram(): Program<VerityxEscrow> {
   if (_program) return _program;
   const relayer = getRelayer();
   const wallet: Wallet = {
@@ -86,7 +86,7 @@ export function getProgram(): Program<AmanaEscrow> {
     },
   };
   const provider = new AnchorProvider(getConnection(), wallet, { commitment: "confirmed" });
-  return (_program = new Program<AmanaEscrow>(idl as AmanaEscrow, provider));
+  return (_program = new Program<VerityxEscrow>(idl as VerityxEscrow, provider));
 }
 
 export type ConfigView = { authority: PublicKey; treasury: PublicKey; mint: PublicKey; feeBps: number };

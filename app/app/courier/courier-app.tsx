@@ -8,7 +8,7 @@ import { Camera, CheckCircle2, Loader2 } from "lucide-react";
 import { StatusBadge } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { decodeQr, explorerTx, fmtUsd, type ListingView, type OrderView, type QrPayload } from "@/lib/amana";
+import { decodeQr, explorerTx, fmtUsd, type ListingView, type OrderView, type QrPayload } from "@/lib/verityx";
 
 type Loaded = { order: OrderView; listing: ListingView | null };
 
@@ -53,7 +53,7 @@ export default function CourierApp() {
   const [scanning, setScanning] = useState(false);
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(() =>
-    window.location.hash.length > 1 && !decodeQr(window.location.hash) ? "This is not an Amana delivery QR." : null,
+    window.location.hash.length > 1 && !decodeQr(window.location.hash) ? "This is not an VerityX delivery QR." : null,
   );
   const [busy, setBusy] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
@@ -61,7 +61,7 @@ export default function CourierApp() {
   const accept = useCallback((text: string) => {
     setScanning(false);
     const p = decodeQr(text);
-    if (!p) return setError("This is not an Amana delivery QR.");
+    if (!p) return setError("This is not an VerityX delivery QR.");
     setError(null);
     setData(null);
     setPayload(p);

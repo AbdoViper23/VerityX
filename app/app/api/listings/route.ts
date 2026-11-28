@@ -1,4 +1,4 @@
-import { APP_URL, isPubkey } from "@/lib/amana";
+import { APP_URL, isPubkey } from "@/lib/verityx";
 import { db } from "@/lib/server/db";
 import { fail, ok, readJson } from "@/lib/server/http";
 import { fetchConfig } from "@/lib/server/solana";

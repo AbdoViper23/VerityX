@@ -14,7 +14,7 @@ pub use state::*;
 declare_id!("GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e");
 
 #[program]
-pub mod amana_escrow {
+pub mod verityx_escrow {
     use super::*;
 
     pub fn initialize_config(ctx: Context<InitializeConfig>, fee_bps: u16) -> Result<()> {

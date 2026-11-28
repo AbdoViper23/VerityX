@@ -18,7 +18,7 @@ import {
 } from "@solana/spl-token";
 import { randomBytes } from "crypto";
 import { assert } from "chai";
-import { AmanaEscrow } from "../target/types/amana_escrow";
+import { VerityxEscrow } from "../target/types/verityx_escrow";
 
 // Run with `npm test` (builds with the `short-deadline` feature: MIN_DEADLINE_SECS = 2).
 
@@ -36,10 +36,10 @@ async function expectError(p: Promise<unknown>, code: string) {
   assert.fail(`expected error ${code}, but the call succeeded`);
 }
 
-describe("amana_escrow", () => {
+describe("verityx_escrow", () => {
   const provider = anchor.AnchorProvider.env();
   anchor.setProvider(provider);
-  const program = anchor.workspace.amanaEscrow as Program<AmanaEscrow>;
+  const program = anchor.workspace.verityxEscrow as Program<VerityxEscrow>;
   const conn = provider.connection;
   const authority = (provider.wallet as anchor.Wallet).payer; // relayer = admin in tests
 

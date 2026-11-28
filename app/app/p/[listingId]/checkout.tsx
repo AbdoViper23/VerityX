@@ -7,12 +7,12 @@ import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
 import { AccountChip, LoginGate, PollarShell, useSolanaAccount } from "@/components/pollar";
 import { Button } from "@/components/ui/button";
-import { POLLAR_PAY_TO, deliveryStorageKey, fmtUsd, type OrderView } from "@/lib/amana";
+import { POLLAR_PAY_TO, deliveryStorageKey, fmtUsd, type OrderView } from "@/lib/verityx";
 
 type Created = { orderId: string; orderPda: string; vaultAta: string; total: string; mint: string };
 type Phase = "idle" | "creating" | "paying" | "confirming";
 
-const pendingKey = (listingId: string, buyer: string) => `amana:pending:${listingId}:${buyer}`;
+const pendingKey = (listingId: string, buyer: string) => `verityx:pending:${listingId}:${buyer}`;
 
 async function poll(orderId: string, timeoutMs = 120_000): Promise<OrderView | null> {
   const end = Date.now() + timeoutMs;

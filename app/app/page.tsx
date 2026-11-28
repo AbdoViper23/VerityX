@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-12">
       <section className="flex flex-col gap-4">
-        <h1 className="text-4xl font-semibold tracking-tight">Amana</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">VerityX</h1>
         <p className="text-lg text-muted-foreground">
           Pay strangers online like it&apos;s cash on delivery.
         </p>

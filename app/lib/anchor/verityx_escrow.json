@@ -1,20 +1,14 @@
-/**
- * Program IDL in camelCase format in order to be used in JS/TS.
- *
- * Note that this is only a type helper and is not the actual IDL. The original
- * IDL can be found at `target/idl/amana_escrow.json`.
- */
-export type AmanaEscrow = {
+{
   "address": "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e",
   "metadata": {
-    "name": "amanaEscrow",
+    "name": "verityx_escrow",
     "version": "0.1.0",
     "spec": "0.1.0",
-    "description": "Amana escrow: protected checkout for social sellers"
+    "description": "VerityX escrow: protected checkout for social sellers"
   },
   "instructions": [
     {
-      "name": "cancelOrder",
+      "name": "cancel_order",
       "discriminator": [
         95,
         129,
@@ -69,8 +63,8 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "account",
-                "path": "order.orderId",
-                "account": "order"
+                "path": "order.order_id",
+                "account": "Order"
               }
             ]
           }
@@ -89,7 +83,7 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -136,20 +130,20 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "buyerOwner"
+          "name": "buyer_owner"
         },
         {
-          "name": "buyerToken",
+          "name": "buyer_token",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "buyerOwner"
+                "path": "buyer_owner"
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -196,7 +190,7 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "sellerProfile",
+          "name": "seller_profile",
           "writable": true,
           "pda": {
             "seeds": [
@@ -214,27 +208,27 @@ export type AmanaEscrow = {
               {
                 "kind": "account",
                 "path": "order.seller",
-                "account": "order"
+                "account": "Order"
               }
             ]
           }
         },
         {
-          "name": "tokenProgram"
+          "name": "token_program"
         },
         {
-          "name": "associatedTokenProgram",
+          "name": "associated_token_program",
           "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
-          "name": "systemProgram",
+          "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
     },
     {
-      "name": "confirmDelivery",
+      "name": "confirm_delivery",
       "discriminator": [
         11,
         109,
@@ -255,7 +249,7 @@ export type AmanaEscrow = {
           "signer": true
         },
         {
-          "name": "deliverySigner",
+          "name": "delivery_signer",
           "docs": [
             "Ephemeral key from the buyer's QR code."
           ],
@@ -296,8 +290,8 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "account",
-                "path": "order.orderId",
-                "account": "order"
+                "path": "order.order_id",
+                "account": "Order"
               }
             ]
           }
@@ -316,7 +310,7 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -363,30 +357,30 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "sellerOwner"
+          "name": "seller_owner"
         },
         {
-          "name": "treasuryOwner"
+          "name": "treasury_owner"
         },
         {
-          "name": "buyerOwner"
+          "name": "buyer_owner"
         },
         {
-          "name": "courierOwner",
+          "name": "courier_owner",
           "optional": true
         },
         {
-          "name": "sellerToken",
+          "name": "seller_token",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "sellerOwner"
+                "path": "seller_owner"
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -433,17 +427,17 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "treasuryToken",
+          "name": "treasury_token",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "treasuryOwner"
+                "path": "treasury_owner"
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -490,7 +484,7 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "buyerToken",
+          "name": "buyer_token",
           "docs": [
             "Receives only an overpayment, if any."
           ],
@@ -499,11 +493,11 @@ export type AmanaEscrow = {
             "seeds": [
               {
                 "kind": "account",
-                "path": "buyerOwner"
+                "path": "buyer_owner"
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -550,18 +544,18 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "courierToken",
+          "name": "courier_token",
           "writable": true,
           "optional": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "courierOwner"
+                "path": "courier_owner"
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -608,7 +602,7 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "sellerProfile",
+          "name": "seller_profile",
           "writable": true,
           "pda": {
             "seeds": [
@@ -626,31 +620,31 @@ export type AmanaEscrow = {
               {
                 "kind": "account",
                 "path": "order.seller",
-                "account": "order"
+                "account": "Order"
               }
             ]
           }
         },
         {
-          "name": "authorityReceiver",
+          "name": "authority_receiver",
           "writable": true
         },
         {
-          "name": "tokenProgram"
+          "name": "token_program"
         },
         {
-          "name": "associatedTokenProgram",
+          "name": "associated_token_program",
           "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
-          "name": "systemProgram",
+          "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
     },
     {
-      "name": "createOrder",
+      "name": "create_order",
       "discriminator": [
         141,
         54,
@@ -711,7 +705,7 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "arg",
-                "path": "orderId"
+                "path": "order_id"
               }
             ]
           }
@@ -727,7 +721,7 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -774,7 +768,7 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "sellerProfile",
+          "name": "seller_profile",
           "writable": true,
           "pda": {
             "seeds": [
@@ -797,20 +791,20 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "tokenProgram"
+          "name": "token_program"
         },
         {
-          "name": "associatedTokenProgram",
+          "name": "associated_token_program",
           "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
-          "name": "systemProgram",
+          "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
         {
-          "name": "orderId",
+          "name": "order_id",
           "type": {
             "array": [
               "u8",
@@ -823,7 +817,7 @@ export type AmanaEscrow = {
           "type": "u64"
         },
         {
-          "name": "courierFee",
+          "name": "courier_fee",
           "type": "u64"
         },
         {
@@ -831,7 +825,7 @@ export type AmanaEscrow = {
           "type": "i64"
         },
         {
-          "name": "deliveryKey",
+          "name": "delivery_key",
           "type": "pubkey"
         },
         {
@@ -843,7 +837,7 @@ export type AmanaEscrow = {
       ]
     },
     {
-      "name": "initializeConfig",
+      "name": "initialize_config",
       "discriminator": [
         208,
         127,
@@ -889,19 +883,19 @@ export type AmanaEscrow = {
           "name": "mint"
         },
         {
-          "name": "systemProgram",
+          "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
         {
-          "name": "feeBps",
+          "name": "fee_bps",
           "type": "u16"
         }
       ]
     },
     {
-      "name": "markFunded",
+      "name": "mark_funded",
       "discriminator": [
         154,
         25,
@@ -934,8 +928,8 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "account",
-                "path": "order.orderId",
-                "account": "order"
+                "path": "order.order_id",
+                "account": "Order"
               }
             ]
           }
@@ -953,7 +947,7 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -1000,7 +994,7 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "tokenProgram"
+          "name": "token_program"
         }
       ],
       "args": []
@@ -1061,8 +1055,8 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "account",
-                "path": "order.orderId",
-                "account": "order"
+                "path": "order.order_id",
+                "account": "Order"
               }
             ]
           }
@@ -1081,7 +1075,7 @@ export type AmanaEscrow = {
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -1128,20 +1122,20 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "buyerOwner"
+          "name": "buyer_owner"
         },
         {
-          "name": "buyerToken",
+          "name": "buyer_token",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "buyerOwner"
+                "path": "buyer_owner"
               },
               {
                 "kind": "account",
-                "path": "tokenProgram"
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -1188,7 +1182,7 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "sellerProfile",
+          "name": "seller_profile",
           "writable": true,
           "pda": {
             "seeds": [
@@ -1206,31 +1200,31 @@ export type AmanaEscrow = {
               {
                 "kind": "account",
                 "path": "order.seller",
-                "account": "order"
+                "account": "Order"
               }
             ]
           }
         },
         {
-          "name": "authorityReceiver",
+          "name": "authority_receiver",
           "writable": true
         },
         {
-          "name": "tokenProgram"
+          "name": "token_program"
         },
         {
-          "name": "associatedTokenProgram",
+          "name": "associated_token_program",
           "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
-          "name": "systemProgram",
+          "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
     },
     {
-      "name": "updateConfig",
+      "name": "update_config",
       "discriminator": [
         29,
         158,
@@ -1283,7 +1277,7 @@ export type AmanaEscrow = {
           }
         },
         {
-          "name": "feeBps",
+          "name": "fee_bps",
           "type": {
             "option": "u16"
           }
@@ -1293,7 +1287,7 @@ export type AmanaEscrow = {
   ],
   "accounts": [
     {
-      "name": "config",
+      "name": "Config",
       "discriminator": [
         155,
         12,
@@ -1306,7 +1300,7 @@ export type AmanaEscrow = {
       ]
     },
     {
-      "name": "order",
+      "name": "Order",
       "discriminator": [
         134,
         173,
@@ -1319,7 +1313,7 @@ export type AmanaEscrow = {
       ]
     },
     {
-      "name": "sellerProfile",
+      "name": "SellerProfile",
       "discriminator": [
         96,
         227,
@@ -1334,7 +1328,7 @@ export type AmanaEscrow = {
   ],
   "events": [
     {
-      "name": "orderCancelled",
+      "name": "OrderCancelled",
       "discriminator": [
         108,
         56,
@@ -1347,7 +1341,7 @@ export type AmanaEscrow = {
       ]
     },
     {
-      "name": "orderCreated",
+      "name": "OrderCreated",
       "discriminator": [
         224,
         1,
@@ -1360,7 +1354,7 @@ export type AmanaEscrow = {
       ]
     },
     {
-      "name": "orderDelivered",
+      "name": "OrderDelivered",
       "discriminator": [
         235,
         100,
@@ -1373,7 +1367,7 @@ export type AmanaEscrow = {
       ]
     },
     {
-      "name": "orderFunded",
+      "name": "OrderFunded",
       "discriminator": [
         33,
         168,
@@ -1386,7 +1380,7 @@ export type AmanaEscrow = {
       ]
     },
     {
-      "name": "orderRefunded",
+      "name": "OrderRefunded",
       "discriminator": [
         120,
         155,
@@ -1402,78 +1396,78 @@ export type AmanaEscrow = {
   "errors": [
     {
       "code": 6000,
-      "name": "feeTooHigh",
+      "name": "FeeTooHigh",
       "msg": "Fee exceeds the maximum allowed"
     },
     {
       "code": 6001,
-      "name": "invalidAmount",
+      "name": "InvalidAmount",
       "msg": "Amount must be greater than zero"
     },
     {
       "code": 6002,
-      "name": "invalidDeadline",
+      "name": "InvalidDeadline",
       "msg": "Deadline is out of the allowed range"
     },
     {
       "code": 6003,
-      "name": "invalidDeliveryKey",
+      "name": "InvalidDeliveryKey",
       "msg": "Delivery key must be set"
     },
     {
       "code": 6004,
-      "name": "sameBuyerSeller",
+      "name": "SameBuyerSeller",
       "msg": "Buyer and seller must be different"
     },
     {
       "code": 6005,
-      "name": "unauthorized",
+      "name": "Unauthorized",
       "msg": "Signer is not the configured authority"
     },
     {
       "code": 6006,
-      "name": "invalidStatus",
+      "name": "InvalidStatus",
       "msg": "Order is not in a valid status for this action"
     },
     {
       "code": 6007,
-      "name": "insufficientDeposit",
+      "name": "InsufficientDeposit",
       "msg": "Vault holds less than the order total"
     },
     {
       "code": 6008,
-      "name": "wrongDeliveryKey",
+      "name": "WrongDeliveryKey",
       "msg": "Transaction is not signed by the order's delivery key"
     },
     {
       "code": 6009,
-      "name": "deadlineNotReached",
+      "name": "DeadlineNotReached",
       "msg": "Refund is only possible after the deadline"
     },
     {
       "code": 6010,
-      "name": "wrongCourier",
+      "name": "WrongCourier",
       "msg": "Courier accounts do not match the order"
     },
     {
       "code": 6011,
-      "name": "mathOverflow",
+      "name": "MathOverflow",
       "msg": "Arithmetic overflow"
     },
     {
       "code": 6012,
-      "name": "wrongMint",
+      "name": "WrongMint",
       "msg": "Mint does not match the configured mint"
     },
     {
       "code": 6013,
-      "name": "duplicateParticipant",
+      "name": "DuplicateParticipant",
       "msg": "Seller, buyer, courier and treasury must be distinct"
     }
   ],
   "types": [
     {
-      "name": "config",
+      "name": "Config",
       "type": {
         "kind": "struct",
         "fields": [
@@ -1506,7 +1500,7 @@ export type AmanaEscrow = {
             "type": "pubkey"
           },
           {
-            "name": "feeBps",
+            "name": "fee_bps",
             "type": "u16"
           },
           {
@@ -1517,12 +1511,12 @@ export type AmanaEscrow = {
       }
     },
     {
-      "name": "order",
+      "name": "Order",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "orderId",
+            "name": "order_id",
             "type": {
               "array": [
                 "u8",
@@ -1554,11 +1548,11 @@ export type AmanaEscrow = {
             "type": "u64"
           },
           {
-            "name": "courierFee",
+            "name": "courier_fee",
             "type": "u64"
           },
           {
-            "name": "platformFee",
+            "name": "platform_fee",
             "type": "u64"
           },
           {
@@ -1569,14 +1563,14 @@ export type AmanaEscrow = {
             "type": "u64"
           },
           {
-            "name": "deliveryKey",
+            "name": "delivery_key",
             "docs": [
               "Ephemeral key generated in the buyer's browser; must sign confirm_delivery."
             ],
             "type": "pubkey"
           },
           {
-            "name": "createdAt",
+            "name": "created_at",
             "type": "i64"
           },
           {
@@ -1584,18 +1578,18 @@ export type AmanaEscrow = {
             "type": "i64"
           },
           {
-            "name": "fundedAt",
+            "name": "funded_at",
             "type": "i64"
           },
           {
-            "name": "settledAt",
+            "name": "settled_at",
             "type": "i64"
           },
           {
             "name": "status",
             "type": {
               "defined": {
-                "name": "orderStatus"
+                "name": "OrderStatus"
               }
             }
           },
@@ -1607,12 +1601,12 @@ export type AmanaEscrow = {
       }
     },
     {
-      "name": "orderCancelled",
+      "name": "OrderCancelled",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "orderId",
+            "name": "order_id",
             "type": {
               "array": [
                 "u8",
@@ -1636,12 +1630,12 @@ export type AmanaEscrow = {
       }
     },
     {
-      "name": "orderCreated",
+      "name": "OrderCreated",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "orderId",
+            "name": "order_id",
             "type": {
               "array": [
                 "u8",
@@ -1666,11 +1660,11 @@ export type AmanaEscrow = {
             "type": "u64"
           },
           {
-            "name": "courierFee",
+            "name": "courier_fee",
             "type": "u64"
           },
           {
-            "name": "platformFee",
+            "name": "platform_fee",
             "type": "u64"
           },
           {
@@ -1689,12 +1683,12 @@ export type AmanaEscrow = {
       }
     },
     {
-      "name": "orderDelivered",
+      "name": "OrderDelivered",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "orderId",
+            "name": "order_id",
             "type": {
               "array": [
                 "u8",
@@ -1715,15 +1709,15 @@ export type AmanaEscrow = {
             "type": "u64"
           },
           {
-            "name": "courierFee",
+            "name": "courier_fee",
             "type": "u64"
           },
           {
-            "name": "platformFee",
+            "name": "platform_fee",
             "type": "u64"
           },
           {
-            "name": "excessRefunded",
+            "name": "excess_refunded",
             "type": "u64"
           },
           {
@@ -1734,12 +1728,12 @@ export type AmanaEscrow = {
       }
     },
     {
-      "name": "orderFunded",
+      "name": "OrderFunded",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "orderId",
+            "name": "order_id",
             "type": {
               "array": [
                 "u8",
@@ -1759,12 +1753,12 @@ export type AmanaEscrow = {
       }
     },
     {
-      "name": "orderRefunded",
+      "name": "OrderRefunded",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "orderId",
+            "name": "order_id",
             "type": {
               "array": [
                 "u8",
@@ -1788,30 +1782,30 @@ export type AmanaEscrow = {
       }
     },
     {
-      "name": "orderStatus",
+      "name": "OrderStatus",
       "type": {
         "kind": "enum",
         "variants": [
           {
-            "name": "created"
+            "name": "Created"
           },
           {
-            "name": "funded"
+            "name": "Funded"
           },
           {
-            "name": "delivered"
+            "name": "Delivered"
           },
           {
-            "name": "refunded"
+            "name": "Refunded"
           },
           {
-            "name": "cancelled"
+            "name": "Cancelled"
           }
         ]
       }
     },
     {
-      "name": "sellerProfile",
+      "name": "SellerProfile",
       "type": {
         "kind": "struct",
         "fields": [
@@ -1820,18 +1814,18 @@ export type AmanaEscrow = {
             "type": "pubkey"
           },
           {
-            "name": "deliveredCount",
+            "name": "delivered_count",
             "type": "u32"
           },
           {
-            "name": "refundedCount",
+            "name": "refunded_count",
             "docs": [
               "Orders that expired after being funded."
             ],
             "type": "u32"
           },
           {
-            "name": "cancelledCount",
+            "name": "cancelled_count",
             "type": "u32"
           },
           {
@@ -1851,17 +1845,17 @@ export type AmanaEscrow = {
   ],
   "constants": [
     {
-      "name": "configSeed",
+      "name": "CONFIG_SEED",
       "type": "bytes",
       "value": "[99, 111, 110, 102, 105, 103]"
     },
     {
-      "name": "maxDeadlineSecs",
+      "name": "MAX_DEADLINE_SECS",
       "type": "i64",
       "value": "2592000"
     },
     {
-      "name": "maxFeeBps",
+      "name": "MAX_FEE_BPS",
       "docs": [
         "10% hard cap on the platform fee."
       ],
@@ -1869,14 +1863,14 @@ export type AmanaEscrow = {
       "value": "1000"
     },
     {
-      "name": "orderSeed",
+      "name": "ORDER_SEED",
       "type": "bytes",
       "value": "[111, 114, 100, 101, 114]"
     },
     {
-      "name": "sellerSeed",
+      "name": "SELLER_SEED",
       "type": "bytes",
       "value": "[115, 101, 108, 108, 101, 114]"
     }
   ]
-};
+}

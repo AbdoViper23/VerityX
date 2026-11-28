@@ -1,4 +1,4 @@
-import { isPubkey } from "@/lib/amana";
+import { isPubkey } from "@/lib/verityx";
 import { db } from "@/lib/server/db";
 import { fail, ok } from "@/lib/server/http";
 import { fetchReputation } from "@/lib/server/solana";

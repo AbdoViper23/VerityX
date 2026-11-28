@@ -15,7 +15,7 @@ import {
   type ListingView,
   type OrderStatus,
   type OrderView,
-} from "@/lib/amana";
+} from "@/lib/verityx";
 
 type Data = {
   order: OrderView;
@@ -76,7 +76,7 @@ function DeliveryQr({ orderId }: { orderId: string }) {
     if (!canvas) return;
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
-    a.download = `amana-delivery-${orderId.slice(0, 8)}.png`;
+    a.download = `verityx-delivery-${orderId.slice(0, 8)}.png`;
     a.click();
   };
   return (

@@ -8,10 +8,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-amana_escrow = "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e"
+verityx_escrow = "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e"
 
 [programs.devnet]
-amana_escrow = "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e"
+verityx_escrow = "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e"
 
 [provider]
 cluster = "localnet"

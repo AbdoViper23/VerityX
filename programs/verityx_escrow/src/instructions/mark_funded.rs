@@ -3,7 +3,7 @@ use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
 use crate::{
     constants::*,
-    error::AmanaError,
+    error::VerityXError,
     events::OrderFunded,
     state::{Order, OrderStatus},
 };
@@ -17,7 +17,7 @@ pub struct MarkFunded<'info> {
         bump = order.bump
     )]
     pub order: Account<'info, Order>,
-    #[account(address = order.mint @ AmanaError::WrongMint)]
+    #[account(address = order.mint @ VerityXError::WrongMint)]
     pub mint: InterfaceAccount<'info, Mint>,
     #[account(
         associated_token::mint = mint,
@@ -30,9 +30,9 @@ pub struct MarkFunded<'info> {
 
 pub fn handle_mark_funded(ctx: Context<MarkFunded>) -> Result<()> {
     let order = &mut ctx.accounts.order;
-    require!(order.status == OrderStatus::Created, AmanaError::InvalidStatus);
+    require!(order.status == OrderStatus::Created, VerityXError::InvalidStatus);
     let amount = ctx.accounts.vault.amount;
-    require!(amount >= order.total, AmanaError::InsufficientDeposit);
+    require!(amount >= order.total, VerityXError::InsufficientDeposit);
 
     let now = Clock::get()?.unix_timestamp;
     order.status = OrderStatus::Funded;

@@ -6,7 +6,7 @@ Record the real product on devnet. Screen-record two phones (buyer + courier) or
 | Time | Scene | Voice-over (keep it tight) |
 |---|---|---|
 | 0:00–0:15 | Hook: WhatsApp chat "Can I pay on delivery?" | "Millions of people sell on WhatsApp and Instagram. Buyers won't prepay strangers. Sellers won't ship first. So everything is cash on delivery." |
-| 0:15–0:35 | Seller creates link on `/sell`, shares to WhatsApp; rich preview appears | "Amana turns any chat into a protected checkout. The seller creates a link in seconds." |
+| 0:15–0:35 | Seller creates link on `/sell`, shares to WhatsApp; rich preview appears | "VerityX turns any chat into a protected checkout. The seller creates a link in seconds." |
 | 0:35–1:10 | Buyer opens link → reputation badge → Google login (Pollar) → Pay → "Protected" + QR | "The buyer logs in with Google through Pollar — no wallet, no seed phrase — and pays in USDC. The money is locked in a Solana escrow, not sent to the seller." |
 | 1:10–1:50 | Courier at the door: buyer inspects, shows QR, courier scans → success; explorer shows one tx with 3 transfers | "The buyer checks the item, then shows the QR. One atomic Solana transaction pays the seller, pays the courier, takes our fee and updates the seller's on-chain reputation." |
 | 1:50–2:20 | Second order with 2-min deadline expires → "Get my money back" → refunded | "If it never arrives, the buyer gets a refund after the deadline. No support tickets, no middleman." |

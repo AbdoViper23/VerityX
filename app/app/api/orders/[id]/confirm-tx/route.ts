@@ -1,4 +1,4 @@
-import { isPubkey, isUuid } from "@/lib/amana";
+import { isPubkey, isUuid } from "@/lib/verityx";
 import { fail, ok, readJson } from "@/lib/server/http";
 import { buildConfirmTx, fetchOrder } from "@/lib/server/solana";
 

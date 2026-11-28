@@ -6,7 +6,7 @@ use anchor_spl::{
 
 use crate::{
     constants::*,
-    error::AmanaError,
+    error::VerityXError,
     events::OrderDelivered,
     state::{Config, Order, OrderStatus, SellerProfile},
     utils::{close_vault, vault_transfer},
@@ -23,7 +23,7 @@ pub struct ConfirmDelivery<'info> {
     pub payer: Signer<'info>,
     /// Ephemeral key from the buyer's QR code.
     #[account(
-        constraint = delivery_signer.key() == order.delivery_key @ AmanaError::WrongDeliveryKey
+        constraint = delivery_signer.key() == order.delivery_key @ VerityXError::WrongDeliveryKey
     )]
     pub delivery_signer: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
@@ -34,7 +34,7 @@ pub struct ConfirmDelivery<'info> {
         bump = order.bump
     )]
     pub order: Box<Account<'info, Order>>,
-    #[account(address = order.mint @ AmanaError::WrongMint)]
+    #[account(address = order.mint @ VerityXError::WrongMint)]
     pub mint: Box<InterfaceAccount<'info, Mint>>,
     #[account(
         mut,
@@ -54,7 +54,7 @@ pub struct ConfirmDelivery<'info> {
     #[account(address = order.buyer)]
     pub buyer_owner: UncheckedAccount<'info>,
     /// CHECK: constrained to the recorded courier; must be None when the order has no courier.
-    #[account(address = order.courier @ AmanaError::WrongCourier)]
+    #[account(address = order.courier @ VerityXError::WrongCourier)]
     pub courier_owner: Option<UncheckedAccount<'info>>,
 
     #[account(
@@ -107,7 +107,7 @@ pub struct ConfirmDelivery<'info> {
 
 pub fn handle_confirm_delivery(ctx: Context<ConfirmDelivery>) -> Result<()> {
     let order = &ctx.accounts.order;
-    require!(order.status == OrderStatus::Funded, AmanaError::InvalidStatus);
+    require!(order.status == OrderStatus::Funded, VerityXError::InvalidStatus);
 
     let has_courier = order.has_courier();
     let courier_accounts_present =
@@ -115,9 +115,9 @@ pub fn handle_confirm_delivery(ctx: Context<ConfirmDelivery>) -> Result<()> {
     let courier_accounts_absent =
         ctx.accounts.courier_owner.is_none() && ctx.accounts.courier_token.is_none();
     if has_courier {
-        require!(courier_accounts_present, AmanaError::WrongCourier);
+        require!(courier_accounts_present, VerityXError::WrongCourier);
     } else {
-        require!(courier_accounts_absent, AmanaError::WrongCourier);
+        require!(courier_accounts_absent, VerityXError::WrongCourier);
     }
 
     let price = order.price;
@@ -125,11 +125,11 @@ pub fn handle_confirm_delivery(ctx: Context<ConfirmDelivery>) -> Result<()> {
     let platform_fee = order.platform_fee;
     let mut seller_amount = price
         .checked_sub(platform_fee)
-        .ok_or(AmanaError::MathOverflow)?;
+        .ok_or(VerityXError::MathOverflow)?;
     if !has_courier {
         seller_amount = seller_amount
             .checked_add(courier_fee)
-            .ok_or(AmanaError::MathOverflow)?;
+            .ok_or(VerityXError::MathOverflow)?;
     }
 
     let order_id = order.order_id;
@@ -171,7 +171,7 @@ pub fn handle_confirm_delivery(ctx: Context<ConfirmDelivery>) -> Result<()> {
             .accounts
             .courier_token
             .as_ref()
-            .ok_or(AmanaError::WrongCourier)?;
+            .ok_or(VerityXError::WrongCourier)?;
         vault_transfer(
             &token_program,
             &vault,
@@ -210,11 +210,11 @@ pub fn handle_confirm_delivery(ctx: Context<ConfirmDelivery>) -> Result<()> {
     profile.delivered_count = profile
         .delivered_count
         .checked_add(1)
-        .ok_or(AmanaError::MathOverflow)?;
+        .ok_or(VerityXError::MathOverflow)?;
     profile.volume = profile
         .volume
         .checked_add(price)
-        .ok_or(AmanaError::MathOverflow)?;
+        .ok_or(VerityXError::MathOverflow)?;
 
     // 7. status
     let now = Clock::get()?.unix_timestamp;

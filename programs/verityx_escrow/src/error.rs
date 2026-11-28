@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 #[error_code]
-pub enum AmanaError {
+pub enum VerityXError {
     #[msg("Fee exceeds the maximum allowed")]
     FeeTooHigh,
     #[msg("Amount must be greater than zero")]

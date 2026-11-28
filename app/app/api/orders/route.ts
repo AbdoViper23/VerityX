@@ -1,5 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
-import { isPubkey, isUuid, orderPda, usdToBase, vaultOf } from "@/lib/amana";
+import { isPubkey, isUuid, orderPda, usdToBase, vaultOf } from "@/lib/verityx";
 import { db } from "@/lib/server/db";
 import { fail, ok, readJson } from "@/lib/server/http";
 import { clientIp, rateLimit } from "@/lib/server/relay";

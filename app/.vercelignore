@@ -1,0 +1,11 @@
+# Never upload local secrets or dev artefacts to Vercel (env vars are set in the Vercel project).
+.env*
+!.env.example
+certificates/
+.data/
+.next/
+app/.next/
+node_modules/
+*.pem
+*-keypair.json
+id.json

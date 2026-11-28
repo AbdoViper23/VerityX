@@ -1,14 +1,20 @@
-{
+/**
+ * Program IDL in camelCase format in order to be used in JS/TS.
+ *
+ * Note that this is only a type helper and is not the actual IDL. The original
+ * IDL can be found at `target/idl/verityx_escrow.json`.
+ */
+export type VerityxEscrow = {
   "address": "GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e",
   "metadata": {
-    "name": "amana_escrow",
+    "name": "verityxEscrow",
     "version": "0.1.0",
     "spec": "0.1.0",
-    "description": "Amana escrow: protected checkout for social sellers"
+    "description": "VerityX escrow: protected checkout for social sellers"
   },
   "instructions": [
     {
-      "name": "cancel_order",
+      "name": "cancelOrder",
       "discriminator": [
         95,
         129,
@@ -63,8 +69,8 @@
               },
               {
                 "kind": "account",
-                "path": "order.order_id",
-                "account": "Order"
+                "path": "order.orderId",
+                "account": "order"
               }
             ]
           }
@@ -83,7 +89,7 @@
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -130,20 +136,20 @@
           }
         },
         {
-          "name": "buyer_owner"
+          "name": "buyerOwner"
         },
         {
-          "name": "buyer_token",
+          "name": "buyerToken",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "buyer_owner"
+                "path": "buyerOwner"
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -190,7 +196,7 @@
           }
         },
         {
-          "name": "seller_profile",
+          "name": "sellerProfile",
           "writable": true,
           "pda": {
             "seeds": [
@@ -208,27 +214,27 @@
               {
                 "kind": "account",
                 "path": "order.seller",
-                "account": "Order"
+                "account": "order"
               }
             ]
           }
         },
         {
-          "name": "token_program"
+          "name": "tokenProgram"
         },
         {
-          "name": "associated_token_program",
+          "name": "associatedTokenProgram",
           "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
-          "name": "system_program",
+          "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
     },
     {
-      "name": "confirm_delivery",
+      "name": "confirmDelivery",
       "discriminator": [
         11,
         109,
@@ -249,7 +255,7 @@
           "signer": true
         },
         {
-          "name": "delivery_signer",
+          "name": "deliverySigner",
           "docs": [
             "Ephemeral key from the buyer's QR code."
           ],
@@ -290,8 +296,8 @@
               },
               {
                 "kind": "account",
-                "path": "order.order_id",
-                "account": "Order"
+                "path": "order.orderId",
+                "account": "order"
               }
             ]
           }
@@ -310,7 +316,7 @@
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -357,30 +363,30 @@
           }
         },
         {
-          "name": "seller_owner"
+          "name": "sellerOwner"
         },
         {
-          "name": "treasury_owner"
+          "name": "treasuryOwner"
         },
         {
-          "name": "buyer_owner"
+          "name": "buyerOwner"
         },
         {
-          "name": "courier_owner",
+          "name": "courierOwner",
           "optional": true
         },
         {
-          "name": "seller_token",
+          "name": "sellerToken",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "seller_owner"
+                "path": "sellerOwner"
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -427,17 +433,17 @@
           }
         },
         {
-          "name": "treasury_token",
+          "name": "treasuryToken",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "treasury_owner"
+                "path": "treasuryOwner"
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -484,7 +490,7 @@
           }
         },
         {
-          "name": "buyer_token",
+          "name": "buyerToken",
           "docs": [
             "Receives only an overpayment, if any."
           ],
@@ -493,11 +499,11 @@
             "seeds": [
               {
                 "kind": "account",
-                "path": "buyer_owner"
+                "path": "buyerOwner"
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -544,18 +550,18 @@
           }
         },
         {
-          "name": "courier_token",
+          "name": "courierToken",
           "writable": true,
           "optional": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "courier_owner"
+                "path": "courierOwner"
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -602,7 +608,7 @@
           }
         },
         {
-          "name": "seller_profile",
+          "name": "sellerProfile",
           "writable": true,
           "pda": {
             "seeds": [
@@ -620,31 +626,31 @@
               {
                 "kind": "account",
                 "path": "order.seller",
-                "account": "Order"
+                "account": "order"
               }
             ]
           }
         },
         {
-          "name": "authority_receiver",
+          "name": "authorityReceiver",
           "writable": true
         },
         {
-          "name": "token_program"
+          "name": "tokenProgram"
         },
         {
-          "name": "associated_token_program",
+          "name": "associatedTokenProgram",
           "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
-          "name": "system_program",
+          "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
     },
     {
-      "name": "create_order",
+      "name": "createOrder",
       "discriminator": [
         141,
         54,
@@ -705,7 +711,7 @@
               },
               {
                 "kind": "arg",
-                "path": "order_id"
+                "path": "orderId"
               }
             ]
           }
@@ -721,7 +727,7 @@
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -768,7 +774,7 @@
           }
         },
         {
-          "name": "seller_profile",
+          "name": "sellerProfile",
           "writable": true,
           "pda": {
             "seeds": [
@@ -791,20 +797,20 @@
           }
         },
         {
-          "name": "token_program"
+          "name": "tokenProgram"
         },
         {
-          "name": "associated_token_program",
+          "name": "associatedTokenProgram",
           "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
-          "name": "system_program",
+          "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
         {
-          "name": "order_id",
+          "name": "orderId",
           "type": {
             "array": [
               "u8",
@@ -817,7 +823,7 @@
           "type": "u64"
         },
         {
-          "name": "courier_fee",
+          "name": "courierFee",
           "type": "u64"
         },
         {
@@ -825,7 +831,7 @@
           "type": "i64"
         },
         {
-          "name": "delivery_key",
+          "name": "deliveryKey",
           "type": "pubkey"
         },
         {
@@ -837,7 +843,7 @@
       ]
     },
     {
-      "name": "initialize_config",
+      "name": "initializeConfig",
       "discriminator": [
         208,
         127,
@@ -883,19 +889,19 @@
           "name": "mint"
         },
         {
-          "name": "system_program",
+          "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
         {
-          "name": "fee_bps",
+          "name": "feeBps",
           "type": "u16"
         }
       ]
     },
     {
-      "name": "mark_funded",
+      "name": "markFunded",
       "discriminator": [
         154,
         25,
@@ -928,8 +934,8 @@
               },
               {
                 "kind": "account",
-                "path": "order.order_id",
-                "account": "Order"
+                "path": "order.orderId",
+                "account": "order"
               }
             ]
           }
@@ -947,7 +953,7 @@
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -994,7 +1000,7 @@
           }
         },
         {
-          "name": "token_program"
+          "name": "tokenProgram"
         }
       ],
       "args": []
@@ -1055,8 +1061,8 @@
               },
               {
                 "kind": "account",
-                "path": "order.order_id",
-                "account": "Order"
+                "path": "order.orderId",
+                "account": "order"
               }
             ]
           }
@@ -1075,7 +1081,7 @@
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -1122,20 +1128,20 @@
           }
         },
         {
-          "name": "buyer_owner"
+          "name": "buyerOwner"
         },
         {
-          "name": "buyer_token",
+          "name": "buyerToken",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "account",
-                "path": "buyer_owner"
+                "path": "buyerOwner"
               },
               {
                 "kind": "account",
-                "path": "token_program"
+                "path": "tokenProgram"
               },
               {
                 "kind": "account",
@@ -1182,7 +1188,7 @@
           }
         },
         {
-          "name": "seller_profile",
+          "name": "sellerProfile",
           "writable": true,
           "pda": {
             "seeds": [
@@ -1200,31 +1206,31 @@
               {
                 "kind": "account",
                 "path": "order.seller",
-                "account": "Order"
+                "account": "order"
               }
             ]
           }
         },
         {
-          "name": "authority_receiver",
+          "name": "authorityReceiver",
           "writable": true
         },
         {
-          "name": "token_program"
+          "name": "tokenProgram"
         },
         {
-          "name": "associated_token_program",
+          "name": "associatedTokenProgram",
           "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
-          "name": "system_program",
+          "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
     },
     {
-      "name": "update_config",
+      "name": "updateConfig",
       "discriminator": [
         29,
         158,
@@ -1277,7 +1283,7 @@
           }
         },
         {
-          "name": "fee_bps",
+          "name": "feeBps",
           "type": {
             "option": "u16"
           }
@@ -1287,7 +1293,7 @@
   ],
   "accounts": [
     {
-      "name": "Config",
+      "name": "config",
       "discriminator": [
         155,
         12,
@@ -1300,7 +1306,7 @@
       ]
     },
     {
-      "name": "Order",
+      "name": "order",
       "discriminator": [
         134,
         173,
@@ -1313,7 +1319,7 @@
       ]
     },
     {
-      "name": "SellerProfile",
+      "name": "sellerProfile",
       "discriminator": [
         96,
         227,
@@ -1328,7 +1334,7 @@
   ],
   "events": [
     {
-      "name": "OrderCancelled",
+      "name": "orderCancelled",
       "discriminator": [
         108,
         56,
@@ -1341,7 +1347,7 @@
       ]
     },
     {
-      "name": "OrderCreated",
+      "name": "orderCreated",
       "discriminator": [
         224,
         1,
@@ -1354,7 +1360,7 @@
       ]
     },
     {
-      "name": "OrderDelivered",
+      "name": "orderDelivered",
       "discriminator": [
         235,
         100,
@@ -1367,7 +1373,7 @@
       ]
     },
     {
-      "name": "OrderFunded",
+      "name": "orderFunded",
       "discriminator": [
         33,
         168,
@@ -1380,7 +1386,7 @@
       ]
     },
     {
-      "name": "OrderRefunded",
+      "name": "orderRefunded",
       "discriminator": [
         120,
         155,
@@ -1396,78 +1402,78 @@
   "errors": [
     {
       "code": 6000,
-      "name": "FeeTooHigh",
+      "name": "feeTooHigh",
       "msg": "Fee exceeds the maximum allowed"
     },
     {
       "code": 6001,
-      "name": "InvalidAmount",
+      "name": "invalidAmount",
       "msg": "Amount must be greater than zero"
     },
     {
       "code": 6002,
-      "name": "InvalidDeadline",
+      "name": "invalidDeadline",
       "msg": "Deadline is out of the allowed range"
     },
     {
       "code": 6003,
-      "name": "InvalidDeliveryKey",
+      "name": "invalidDeliveryKey",
       "msg": "Delivery key must be set"
     },
     {
       "code": 6004,
-      "name": "SameBuyerSeller",
+      "name": "sameBuyerSeller",
       "msg": "Buyer and seller must be different"
     },
     {
       "code": 6005,
-      "name": "Unauthorized",
+      "name": "unauthorized",
       "msg": "Signer is not the configured authority"
     },
     {
       "code": 6006,
-      "name": "InvalidStatus",
+      "name": "invalidStatus",
       "msg": "Order is not in a valid status for this action"
     },
     {
       "code": 6007,
-      "name": "InsufficientDeposit",
+      "name": "insufficientDeposit",
       "msg": "Vault holds less than the order total"
     },
     {
       "code": 6008,
-      "name": "WrongDeliveryKey",
+      "name": "wrongDeliveryKey",
       "msg": "Transaction is not signed by the order's delivery key"
     },
     {
       "code": 6009,
-      "name": "DeadlineNotReached",
+      "name": "deadlineNotReached",
       "msg": "Refund is only possible after the deadline"
     },
     {
       "code": 6010,
-      "name": "WrongCourier",
+      "name": "wrongCourier",
       "msg": "Courier accounts do not match the order"
     },
     {
       "code": 6011,
-      "name": "MathOverflow",
+      "name": "mathOverflow",
       "msg": "Arithmetic overflow"
     },
     {
       "code": 6012,
-      "name": "WrongMint",
+      "name": "wrongMint",
       "msg": "Mint does not match the configured mint"
     },
     {
       "code": 6013,
-      "name": "DuplicateParticipant",
+      "name": "duplicateParticipant",
       "msg": "Seller, buyer, courier and treasury must be distinct"
     }
   ],
   "types": [
     {
-      "name": "Config",
+      "name": "config",
       "type": {
         "kind": "struct",
         "fields": [
@@ -1500,7 +1506,7 @@
             "type": "pubkey"
           },
           {
-            "name": "fee_bps",
+            "name": "feeBps",
             "type": "u16"
           },
           {
@@ -1511,12 +1517,12 @@
       }
     },
     {
-      "name": "Order",
+      "name": "order",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "order_id",
+            "name": "orderId",
             "type": {
               "array": [
                 "u8",
@@ -1548,11 +1554,11 @@
             "type": "u64"
           },
           {
-            "name": "courier_fee",
+            "name": "courierFee",
             "type": "u64"
           },
           {
-            "name": "platform_fee",
+            "name": "platformFee",
             "type": "u64"
           },
           {
@@ -1563,14 +1569,14 @@
             "type": "u64"
           },
           {
-            "name": "delivery_key",
+            "name": "deliveryKey",
             "docs": [
               "Ephemeral key generated in the buyer's browser; must sign confirm_delivery."
             ],
             "type": "pubkey"
           },
           {
-            "name": "created_at",
+            "name": "createdAt",
             "type": "i64"
           },
           {
@@ -1578,18 +1584,18 @@
             "type": "i64"
           },
           {
-            "name": "funded_at",
+            "name": "fundedAt",
             "type": "i64"
           },
           {
-            "name": "settled_at",
+            "name": "settledAt",
             "type": "i64"
           },
           {
             "name": "status",
             "type": {
               "defined": {
-                "name": "OrderStatus"
+                "name": "orderStatus"
               }
             }
           },
@@ -1601,12 +1607,12 @@
       }
     },
     {
-      "name": "OrderCancelled",
+      "name": "orderCancelled",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "order_id",
+            "name": "orderId",
             "type": {
               "array": [
                 "u8",
@@ -1630,12 +1636,12 @@
       }
     },
     {
-      "name": "OrderCreated",
+      "name": "orderCreated",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "order_id",
+            "name": "orderId",
             "type": {
               "array": [
                 "u8",
@@ -1660,11 +1666,11 @@
             "type": "u64"
           },
           {
-            "name": "courier_fee",
+            "name": "courierFee",
             "type": "u64"
           },
           {
-            "name": "platform_fee",
+            "name": "platformFee",
             "type": "u64"
           },
           {
@@ -1683,12 +1689,12 @@
       }
     },
     {
-      "name": "OrderDelivered",
+      "name": "orderDelivered",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "order_id",
+            "name": "orderId",
             "type": {
               "array": [
                 "u8",
@@ -1709,15 +1715,15 @@
             "type": "u64"
           },
           {
-            "name": "courier_fee",
+            "name": "courierFee",
             "type": "u64"
           },
           {
-            "name": "platform_fee",
+            "name": "platformFee",
             "type": "u64"
           },
           {
-            "name": "excess_refunded",
+            "name": "excessRefunded",
             "type": "u64"
           },
           {
@@ -1728,12 +1734,12 @@
       }
     },
     {
-      "name": "OrderFunded",
+      "name": "orderFunded",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "order_id",
+            "name": "orderId",
             "type": {
               "array": [
                 "u8",
@@ -1753,12 +1759,12 @@
       }
     },
     {
-      "name": "OrderRefunded",
+      "name": "orderRefunded",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "order_id",
+            "name": "orderId",
             "type": {
               "array": [
                 "u8",
@@ -1782,30 +1788,30 @@
       }
     },
     {
-      "name": "OrderStatus",
+      "name": "orderStatus",
       "type": {
         "kind": "enum",
         "variants": [
           {
-            "name": "Created"
+            "name": "created"
           },
           {
-            "name": "Funded"
+            "name": "funded"
           },
           {
-            "name": "Delivered"
+            "name": "delivered"
           },
           {
-            "name": "Refunded"
+            "name": "refunded"
           },
           {
-            "name": "Cancelled"
+            "name": "cancelled"
           }
         ]
       }
     },
     {
-      "name": "SellerProfile",
+      "name": "sellerProfile",
       "type": {
         "kind": "struct",
         "fields": [
@@ -1814,18 +1820,18 @@
             "type": "pubkey"
           },
           {
-            "name": "delivered_count",
+            "name": "deliveredCount",
             "type": "u32"
           },
           {
-            "name": "refunded_count",
+            "name": "refundedCount",
             "docs": [
               "Orders that expired after being funded."
             ],
             "type": "u32"
           },
           {
-            "name": "cancelled_count",
+            "name": "cancelledCount",
             "type": "u32"
           },
           {
@@ -1845,17 +1851,17 @@
   ],
   "constants": [
     {
-      "name": "CONFIG_SEED",
+      "name": "configSeed",
       "type": "bytes",
       "value": "[99, 111, 110, 102, 105, 103]"
     },
     {
-      "name": "MAX_DEADLINE_SECS",
+      "name": "maxDeadlineSecs",
       "type": "i64",
       "value": "2592000"
     },
     {
-      "name": "MAX_FEE_BPS",
+      "name": "maxFeeBps",
       "docs": [
         "10% hard cap on the platform fee."
       ],
@@ -1863,14 +1869,14 @@
       "value": "1000"
     },
     {
-      "name": "ORDER_SEED",
+      "name": "orderSeed",
       "type": "bytes",
       "value": "[111, 114, 100, 101, 114]"
     },
     {
-      "name": "SELLER_SEED",
+      "name": "sellerSeed",
       "type": "bytes",
       "value": "[115, 101, 108, 108, 101, 114]"
     }
   ]
-}
+};

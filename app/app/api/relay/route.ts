@@ -1,4 +1,4 @@
-import { isUuid } from "@/lib/amana";
+import { isUuid } from "@/lib/verityx";
 import { db } from "@/lib/server/db";
 import { fail, ok, readJson } from "@/lib/server/http";
 import { RelayError, clientIp, rateLimit, validateConfirmTx } from "@/lib/server/relay";

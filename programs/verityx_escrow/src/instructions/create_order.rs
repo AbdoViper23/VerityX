@@ -6,7 +6,7 @@ use anchor_spl::{
 
 use crate::{
     constants::*,
-    error::AmanaError,
+    error::VerityXError,
     events::OrderCreated,
     state::{Config, Order, OrderStatus, SellerProfile},
 };
@@ -16,7 +16,7 @@ use crate::{
 pub struct CreateOrder<'info> {
     #[account(
         mut,
-        constraint = authority.key() == config.authority @ AmanaError::Unauthorized
+        constraint = authority.key() == config.authority @ VerityXError::Unauthorized
     )]
     pub authority: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
@@ -25,7 +25,7 @@ pub struct CreateOrder<'info> {
     pub seller: UncheckedAccount<'info>,
     /// CHECK: refund owner; only its key is recorded.
     pub buyer: UncheckedAccount<'info>,
-    #[account(address = config.mint @ AmanaError::WrongMint)]
+    #[account(address = config.mint @ VerityXError::WrongMint)]
     pub mint: Box<InterfaceAccount<'info, Mint>>,
     #[account(
         init,
@@ -71,33 +71,33 @@ pub fn handle_create_order(
     let treasury = ctx.accounts.config.treasury;
     let courier = courier.unwrap_or_default();
 
-    require!(price > 0, AmanaError::InvalidAmount);
-    let min = now.checked_add(MIN_DEADLINE_SECS).ok_or(AmanaError::MathOverflow)?;
-    let max = now.checked_add(MAX_DEADLINE_SECS).ok_or(AmanaError::MathOverflow)?;
-    require!(deadline >= min && deadline <= max, AmanaError::InvalidDeadline);
-    require!(delivery_key != Pubkey::default(), AmanaError::InvalidDeliveryKey);
-    require_keys_neq!(seller, buyer, AmanaError::SameBuyerSeller);
+    require!(price > 0, VerityXError::InvalidAmount);
+    let min = now.checked_add(MIN_DEADLINE_SECS).ok_or(VerityXError::MathOverflow)?;
+    let max = now.checked_add(MAX_DEADLINE_SECS).ok_or(VerityXError::MathOverflow)?;
+    require!(deadline >= min && deadline <= max, VerityXError::InvalidDeadline);
+    require!(delivery_key != Pubkey::default(), VerityXError::InvalidDeliveryKey);
+    require_keys_neq!(seller, buyer, VerityXError::SameBuyerSeller);
     // Payout token accounts are mutable in confirm_delivery; Anchor rejects duplicates,
     // so every participant must be distinct or the order could never settle.
     require!(
         seller != treasury && buyer != treasury,
-        AmanaError::DuplicateParticipant
+        VerityXError::DuplicateParticipant
     );
     if courier != Pubkey::default() {
         require!(
             courier != seller && courier != buyer && courier != treasury,
-            AmanaError::DuplicateParticipant
+            VerityXError::DuplicateParticipant
         );
     }
 
     let platform_fee = u64::try_from(
         (price as u128)
             .checked_mul(ctx.accounts.config.fee_bps as u128)
-            .ok_or(AmanaError::MathOverflow)?
+            .ok_or(VerityXError::MathOverflow)?
             / BPS_DENOMINATOR as u128,
     )
-    .map_err(|_| AmanaError::MathOverflow)?;
-    let total = price.checked_add(courier_fee).ok_or(AmanaError::MathOverflow)?;
+    .map_err(|_| VerityXError::MathOverflow)?;
+    let total = price.checked_add(courier_fee).ok_or(VerityXError::MathOverflow)?;
 
     let order = &mut ctx.accounts.order;
     order.order_id = order_id;

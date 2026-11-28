@@ -1,4 +1,4 @@
-# 03 — Anchor program spec: `amana_escrow`
+# 03 — Anchor program spec: `verityx_escrow`
 
 Anchor **1.2.x**, `anchor_spl::token_interface` (`InterfaceAccount<Mint>`, `InterfaceAccount<TokenAccount>`, `Interface<TokenInterface>`, `transfer_checked`, `close_account`). Use `init_if_needed` (enable the `init-if-needed` feature on `anchor-lang`). Keep it one program, one file per instruction under `instructions/`.
 
@@ -101,7 +101,7 @@ Effects: transfer whole vault balance → buyer_token (skip if 0); close vault; 
 Signer: `authority` (backend calls it after verifying the seller's session).
 Same accounts as `refund`. Checks: `status == Created || status == Funded`. Effects: refund whole vault to buyer; close vault; `cancelled_count += 1`; status=Cancelled. Emit `OrderCancelled`.
 
-## Errors (`#[error_code] AmanaError`)
+## Errors (`#[error_code] VerityXError`)
 `FeeTooHigh, InvalidAmount, InvalidDeadline, InvalidDeliveryKey, SameBuyerSeller, Unauthorized, InvalidStatus, InsufficientDeposit, WrongDeliveryKey, DeadlineNotReached, WrongCourier, MathOverflow, WrongMint, DuplicateParticipant`
 
 **Implementation notes (as built):** `create_order` also rejects `seller`/`buyer` == `config.treasury` and a courier equal to seller/buyer/treasury (`DuplicateParticipant`), because Anchor 1.x rejects duplicate mutable accounts and such an order could never settle. `cancel_order` sends vault rent to the signing `authority` (no separate `authority_receiver`). `refund`/`cancel_order` take a `buyer_owner` (address = `order.buyer`) for the buyer ATA `init_if_needed`.
@@ -118,7 +118,7 @@ Same accounts as `refund`. Checks: `status == Created || status == Funded`. Effe
 6. Wrong mint is rejected (`address = config.mint`, `order.mint`).
 7. All arithmetic is checked.
 
-## Tests (`tests/amana_escrow.ts`, run with `anchor test` on localnet)
+## Tests (`tests/verityx_escrow.ts`, run with `anchor test` on localnet)
 Setup: create a 6-decimals test mint, mint to a buyer, init config (fee 150 bps), relayer = provider wallet.
 - happy path: create → transfer total to vault → mark_funded → confirm (delivery key signs) → balances: seller = price − fee, courier = courier_fee, treasury = fee; profile.delivered_count=1; vault closed.
 - overpayment returns excess to buyer.
@@ -129,5 +129,5 @@ Setup: create a 6-decimals test mint, mint to a buyer, init config (fee 150 bps)
 - double confirm / confirm after refund → `InvalidStatus`.
 
 ## Scripts
-- `scripts/init-config.ts`: reads env (`AMANA_FEE_BPS`, `TREASURY_PUBKEY`, `USDC_MINT`, relayer keypair) and calls `initialize_config` on devnet. Idempotent (skip if exists).
+- `scripts/init-config.ts`: reads env (`VERITYX_FEE_BPS`, `TREASURY_PUBKEY`, `USDC_MINT`, relayer keypair) and calls `initialize_config` on devnet. Idempotent (skip if exists).
 - `scripts/fund-demo.ts`: airdrop SOL to relayer; print instructions to get devnet USDC from https://faucet.circle.com for buyer wallets.

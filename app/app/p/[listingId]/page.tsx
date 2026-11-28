@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Lock, PackageCheck, RotateCcw } from "lucide-react";
 import { ReputationBadge } from "@/components/status";
 import { Card, CardContent } from "@/components/ui/card";
-import { fmtUsd, isUuid, shortAddr, usdToBase } from "@/lib/amana";
+import { fmtUsd, isUuid, shortAddr, usdToBase } from "@/lib/verityx";
 import { db } from "@/lib/server/db";
 import { fetchReputation } from "@/lib/server/solana";
 import CheckoutClient from "./checkout-client";
@@ -24,10 +24,10 @@ async function load(listingId: string) {
 export async function generateMetadata(props: PageProps<"/p/[listingId]">): Promise<Metadata> {
   const { listingId } = await props.params;
   const data = await load(listingId);
-  if (!data) return { title: "Amana" };
+  if (!data) return { title: "VerityX" };
   const { listing } = data;
   const total = (listing.priceUsd + listing.deliveryFeeUsd).toFixed(2);
-  const title = `${listing.title} — $${total} · Protected by Amana`;
+  const title = `${listing.title} — $${total} · Protected by VerityX`;
   const description = "Pay safely: your money is held in escrow and released only when you receive your order.";
   return {
     title,

@@ -21,7 +21,7 @@ async function main() {
     ? new PublicKey(process.env.TREASURY_PUBKEY)
     : loadKeypair(TREASURY_PATH).publicKey;
   const mint = new PublicKey(env("NEXT_PUBLIC_USDC_MINT", "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"));
-  const feeBps = Number(env("AMANA_FEE_BPS", "150"));
+  const feeBps = Number(env("VERITYX_FEE_BPS", "150"));
 
   const program = getProgram(admin);
   const config = configPda(program.programId);
@@ -49,7 +49,7 @@ async function main() {
     .rpc();
   console.log("initialized:", { admin: admin.publicKey.toBase58(), authority: authority.toBase58(), treasury: treasury.toBase58(), mint: mint.toBase58(), feeBps });
   console.log(explorerTx(sig));
-  console.log(explorerAddr(config));
+  console.log(explorerAddr(config.toBase58()));
 }
 
 main().catch((e) => {

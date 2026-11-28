@@ -6,7 +6,7 @@ use anchor_spl::{
 
 use crate::{
     constants::*,
-    error::AmanaError,
+    error::VerityXError,
     events::OrderRefunded,
     state::{Config, Order, OrderStatus, SellerProfile},
     utils::{close_vault, vault_transfer},
@@ -26,7 +26,7 @@ pub struct Refund<'info> {
         bump = order.bump
     )]
     pub order: Box<Account<'info, Order>>,
-    #[account(address = order.mint @ AmanaError::WrongMint)]
+    #[account(address = order.mint @ VerityXError::WrongMint)]
     pub mint: Box<InterfaceAccount<'info, Mint>>,
     #[account(
         mut,
@@ -96,10 +96,10 @@ pub fn handle_refund(ctx: Context<Refund>) -> Result<()> {
     let status = ctx.accounts.order.status;
     require!(
         status == OrderStatus::Created || status == OrderStatus::Funded,
-        AmanaError::InvalidStatus
+        VerityXError::InvalidStatus
     );
     let now = Clock::get()?.unix_timestamp;
-    require!(now > ctx.accounts.order.deadline, AmanaError::DeadlineNotReached);
+    require!(now > ctx.accounts.order.deadline, VerityXError::DeadlineNotReached);
 
     let amount = refund_vault(
         &ctx.accounts.order,
@@ -115,7 +115,7 @@ pub fn handle_refund(ctx: Context<Refund>) -> Result<()> {
         profile.refunded_count = profile
             .refunded_count
             .checked_add(1)
-            .ok_or(AmanaError::MathOverflow)?;
+            .ok_or(VerityXError::MathOverflow)?;
     }
 
     let order = &mut ctx.accounts.order;

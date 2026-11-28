@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { fmtUsd, type ListingView, type OrderMirror, type Reputation } from "@/lib/amana";
+import { fmtUsd, type ListingView, type OrderMirror, type Reputation } from "@/lib/verityx";
 
 const WINDOWS = [
   { label: "2 minutes (demo)", minutes: 2 },
@@ -59,7 +59,7 @@ function CreateListing({ seller, onCreated }: { seller: string; onCreated: () =>
   }
 
   if (result) {
-    const text = `${result.title} — $${result.total.toFixed(2)}. Pay safely with Amana: your money is held until delivery. ${result.url}`;
+    const text = `${result.title} — $${result.total.toFixed(2)}. Pay safely with VerityX: your money is held until delivery. ${result.url}`;
     return (
       <Card>
         <CardHeader>
@@ -224,7 +224,7 @@ function Seller() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-6">
       <div>
-        <h1 className="text-2xl font-semibold">Sell with Amana</h1>
+        <h1 className="text-2xl font-semibold">Sell with VerityX</h1>
         <p className="text-sm text-muted-foreground">Create a protected payment link in 20 seconds.</p>
       </div>
       <LoginGate title="Log in to get paid" subtitle="Your payouts land in your Pollar account.">

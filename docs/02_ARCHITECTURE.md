@@ -15,7 +15,7 @@ flowchart LR
   DB[(Supabase Postgres\nlistings, orders mirror)]
   P[Pollar SDK + API\nlogin, Solana wallet, USDC send]
   subgraph Solana devnet
-    PG[amana_escrow program]
+    PG[verityx_escrow program]
     CFG[(Config PDA)]
     ORD[(Order PDA + vault ATA)]
     SP[(SellerProfile PDA)]
@@ -43,7 +43,7 @@ sequenceDiagram
   participant Buyer
   participant App as Next.js API (relayer)
   participant Pollar
-  participant Prog as amana_escrow
+  participant Prog as verityx_escrow
   Buyer->>Buyer: open /p/:listingId, login via Pollar → buyerAddress
   Buyer->>Buyer: generate ephemeral deliveryKeypair (save secret in localStorage)
   Buyer->>App: POST /api/orders {listingId, buyerAddress, deliveryPubkey}
@@ -63,7 +63,7 @@ sequenceDiagram
 sequenceDiagram
   participant Courier
   participant App as Next.js API (relayer)
-  participant Prog as amana_escrow
+  participant Prog as verityx_escrow
   Courier->>Courier: scan QR → orderId + deliverySecret
   Courier->>App: POST /api/orders/:id/confirm-tx {deliveryPubkey}
   App-->>Courier: unsigned tx (feePayer = relayer, ix = confirm_delivery)

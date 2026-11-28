@@ -1,6 +1,6 @@
-# CLAUDE.md — Amana (escrow checkout for WhatsApp/Instagram sellers on Solana)
+# CLAUDE.md — VerityX (escrow checkout for WhatsApp/Instagram sellers on Solana)
 
-You are the coding agent for **Amana**, a hackathon project for the **Dev3pack Global Hackathon (Solana), 27–29 Nov 2026**.
+You are the coding agent for **VerityX**, a hackathon project for the **Dev3pack Global Hackathon (Solana), 27–29 Nov 2026**.
 Submission closes **Sunday 29 Nov 2026** (exact hour: see `.secrets/SECRETS.local.md` → `DEADLINE`; one public listing says 23:59 Dubai = 21:59 Cairo). **Time is the #1 constraint. Ship a working end-to-end demo on devnet before polishing anything.**
 
 ## One-line pitch
@@ -19,7 +19,7 @@ A seller on WhatsApp/Instagram sends a payment link. The buyer pays USDC (loggin
 Track progress in `docs/PROGRESS.md` (update it after every milestone; keep it short).
 
 ## Stack (do not change without asking the user)
-- **On-chain:** Rust + **Anchor 1.2.x** (latest stable 1.x via `avm`), Solana **devnet**. Program name `amana_escrow`. SPL Token via `anchor_spl::token_interface` (works with Token and Token-2022).
+- **On-chain:** Rust + **Anchor 1.2.x** (latest stable 1.x via `avm`), Solana **devnet**. Program name `verityx_escrow`. SPL Token via `anchor_spl::token_interface` (works with Token and Token-2022).
 - **App:** Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, deployed on **Vercel** (HTTPS is required by Pollar).
 - **Client libs:** `@anchor-lang/core` (Anchor 1.x TS package, formerly `@coral-xyz/anchor`), `@solana/web3.js` v1, `@solana/spl-token`.
 - **Wallet/payments:** `@pollar/core` + `@pollar/react` (Solana support is new, v0.11+/0.12). Read `docs/04_POLLAR.md`.
@@ -28,7 +28,7 @@ Track progress in `docs/PROGRESS.md` (update it after every milestone; keep it s
 
 ## Repo layout (target)
 ```
-/programs/amana_escrow/      Anchor program
+/programs/verityx_escrow/      Anchor program
 /tests/                      Anchor tests (TypeScript)
 /app/                        Next.js app (pages, API routes, lib)
 /app/lib/anchor/             IDL + typed client helpers
@@ -41,9 +41,9 @@ Track progress in `docs/PROGRESS.md` (update it after every milestone; keep it s
 - `anchor build` · `npm test` (= `anchor test --validator legacy`; surfpool is not installed) · `anchor deploy --provider.cluster devnet`
 - `npm run deploy:devnet` (always rebuilds WITHOUT `short-deadline` first, then deploys)
 - `npx tsx scripts/init-config.ts` (creates Config PDA on devnet; idempotent) · `npx tsx scripts/fund-demo.ts [addr…]` (balances + airdrop attempt). Scripts read `app/.env.local`; `SOLANA_RPC_URL` overrides the RPC.
-- Treasury keypair: `~/.config/solana/amana-treasury.json` (`8AR9jzUWJHmkuKLMscKAuZxpP4pMHfUquDkTvomtGvbe`)
+- Treasury keypair: `~/.config/solana/verityx-treasury.json` (`8AR9jzUWJHmkuKLMscKAuZxpP4pMHfUquDkTvomtGvbe`)
 - `cd app && npm run dev` (already passes `--experimental-https`; Pollar needs a secure context; `npm run dev:http` for plain http)
-- Keypairs (outside repo): deployer `~/.config/solana/id.json`, relayer `~/.config/solana/amana-relayer.json`, program `~/.config/solana/amana_escrow-program-keypair.json` (symlinked to `target/deploy/amana_escrow-keypair.json`)
+- Keypairs (outside repo): deployer `~/.config/solana/id.json`, relayer `~/.config/solana/verityx-relayer.json`, program `~/.config/solana/verityx_escrow-program-keypair.json` (symlinked to `target/deploy/verityx_escrow-keypair.json`)
 - After every program change: rebuild, copy IDL + types into `app/lib/anchor/`, redeploy.
 
 ## Hard rules

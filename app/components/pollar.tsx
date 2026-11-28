@@ -5,7 +5,7 @@ import { PollarProvider, usePollar } from "@pollar/react";
 import type { PollarClientConfig } from "@pollar/core";
 import { Loader2, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { shortAddr } from "@/lib/amana";
+import { shortAddr } from "@/lib/verityx";
 
 const API_KEY = process.env.NEXT_PUBLIC_POLLAR_API_KEY ?? "";
 // Module scope: PollarProvider locks the client at first render.

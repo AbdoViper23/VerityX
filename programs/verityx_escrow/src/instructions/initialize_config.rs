@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::Mint;
 
-use crate::{constants::*, error::AmanaError, state::Config};
+use crate::{constants::*, error::VerityXError, state::Config};
 
 #[derive(Accounts)]
 pub struct InitializeConfig<'info> {
@@ -24,7 +24,7 @@ pub struct InitializeConfig<'info> {
 }
 
 pub fn handle_initialize_config(ctx: Context<InitializeConfig>, fee_bps: u16) -> Result<()> {
-    require!(fee_bps <= MAX_FEE_BPS, AmanaError::FeeTooHigh);
+    require!(fee_bps <= MAX_FEE_BPS, VerityXError::FeeTooHigh);
     let config = &mut ctx.accounts.config;
     config.admin = ctx.accounts.admin.key();
     config.authority = ctx.accounts.authority.key();

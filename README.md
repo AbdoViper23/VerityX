@@ -1,4 +1,4 @@
-# Amana — escrow checkout for WhatsApp & Instagram sellers on Solana
+# VerityX — escrow checkout for WhatsApp & Instagram sellers on Solana
 
 > Pay strangers online like it's cash on delivery.
 
@@ -21,7 +21,7 @@ _TBD — see `docs/02_ARCHITECTURE.md`._
 
 ## Repo layout
 ```
-programs/amana_escrow/   Anchor program (Rust)
+programs/verityx_escrow/   Anchor program (Rust)
 tests/                   Anchor tests (TypeScript)
 app/                     Next.js app (pages, API routes, lib)
 scripts/                 init-config, demo funding

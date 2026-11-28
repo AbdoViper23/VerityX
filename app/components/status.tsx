@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { explorerTx, type OrderStatus } from "@/lib/amana";
+import { explorerTx, type OrderStatus } from "@/lib/verityx";
 
 const LABEL: Record<OrderStatus, string> = {
   created: "Awaiting payment",

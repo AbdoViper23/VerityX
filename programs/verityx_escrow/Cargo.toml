@@ -1,14 +1,14 @@
 [package]
-name = "amana_escrow"
+name = "verityx_escrow"
 version = "0.1.0"
-description = "Amana escrow: protected checkout for social sellers"
+description = "VerityX escrow: protected checkout for social sellers"
 license = "MIT"
 edition.workspace = true
 rust-version.workspace = true
 
 [lib]
 crate-type = ["cdylib", "lib"]
-name = "amana_escrow"
+name = "verityx_escrow"
 
 [features]
 default = []

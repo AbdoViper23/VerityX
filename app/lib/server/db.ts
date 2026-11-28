@@ -6,7 +6,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import type { ListingView, OrderMirror, OrderStatus } from "@/lib/amana";
+import type { ListingView, OrderMirror, OrderStatus } from "@/lib/verityx";
 
 type ListingRow = {
   id: string;
@@ -121,7 +121,7 @@ class SupabaseStore implements Store {
 
 /** Dev-only fallback. Single-process, not for production. Lives outside the project so the dev watcher ignores it. */
 class FileStore implements Store {
-  private dir = process.env.DEV_DB_DIR || join(tmpdir(), "amana-dev-db");
+  private dir = process.env.DEV_DB_DIR || join(tmpdir(), "verityx-dev-db");
   private file = join(this.dir, "db.json");
   private read(): { listings: ListingRow[]; orders: OrderRow[] } {
     if (!existsSync(this.file)) return { listings: [], orders: [] };

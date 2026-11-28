@@ -14,9 +14,9 @@ import { RPC_URL, loadKeypair } from "./lib";
 const BASE = process.env.BASE || "http://localhost:3001";
 const MINT = new PublicKey(process.env.NEXT_PUBLIC_USDC_MINT || "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU");
 const conn = new Connection(RPC_URL, "confirmed");
-const buyer = loadKeypair("~/.config/solana/amana-dev-buyer.json");
-const seller = loadKeypair("~/.config/solana/amana-dev-seller.json").publicKey;
-const courier = loadKeypair("~/.config/solana/amana-dev-courier.json").publicKey;
+const buyer = loadKeypair("~/.config/solana/verityx-dev-buyer.json");
+const seller = loadKeypair("~/.config/solana/verityx-dev-seller.json").publicKey;
+const courier = loadKeypair("~/.config/solana/verityx-dev-courier.json").publicKey;
 const TREASURY = new PublicKey(process.env.TREASURY_PUBKEY || "8AR9jzUWJHmkuKLMscKAuZxpP4pMHfUquDkTvomtGvbe");
 const tx = (s: string) => `https://explorer.solana.com/tx/${s}?cluster=devnet`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -28,10 +28,12 @@ async function api(path: string, body?: unknown) {
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const data = await res.json().catch(() => ({}));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const data: any = await res.json().catch(() => ({}));
   return { status: res.status, data };
 }
-async function must(path: string, body?: unknown) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function must(path: string, body?: unknown): Promise<any> {
   const r = await api(path, body);
   if (r.status >= 300) throw new Error(`${path} → ${r.status} ${JSON.stringify(r.data)}`);
   return r.data;

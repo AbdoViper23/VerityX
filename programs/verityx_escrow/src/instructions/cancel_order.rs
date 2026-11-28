@@ -6,7 +6,7 @@ use anchor_spl::{
 
 use crate::{
     constants::*,
-    error::AmanaError,
+    error::VerityXError,
     events::OrderCancelled,
     instructions::refund::refund_vault,
     state::{Config, Order, OrderStatus, SellerProfile},
@@ -19,7 +19,7 @@ pub struct CancelOrder<'info> {
     /// Must be the configured authority; pays any buyer ATA rent and receives the vault rent.
     #[account(
         mut,
-        constraint = authority.key() == config.authority @ AmanaError::Unauthorized
+        constraint = authority.key() == config.authority @ VerityXError::Unauthorized
     )]
     pub authority: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
@@ -30,7 +30,7 @@ pub struct CancelOrder<'info> {
         bump = order.bump
     )]
     pub order: Box<Account<'info, Order>>,
-    #[account(address = order.mint @ AmanaError::WrongMint)]
+    #[account(address = order.mint @ VerityXError::WrongMint)]
     pub mint: Box<InterfaceAccount<'info, Mint>>,
     #[account(
         mut,
@@ -65,7 +65,7 @@ pub fn handle_cancel_order(ctx: Context<CancelOrder>) -> Result<()> {
     let status = ctx.accounts.order.status;
     require!(
         status == OrderStatus::Created || status == OrderStatus::Funded,
-        AmanaError::InvalidStatus
+        VerityXError::InvalidStatus
     );
 
     let amount = refund_vault(
@@ -81,7 +81,7 @@ pub fn handle_cancel_order(ctx: Context<CancelOrder>) -> Result<()> {
     profile.cancelled_count = profile
         .cancelled_count
         .checked_add(1)
-        .ok_or(AmanaError::MathOverflow)?;
+        .ok_or(VerityXError::MathOverflow)?;
 
     let now = Clock::get()?.unix_timestamp;
     let order = &mut ctx.accounts.order;
