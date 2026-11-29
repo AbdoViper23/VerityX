@@ -9,7 +9,7 @@ import { AlertCircle, ArrowUpRight, Camera, CameraOff, Info, Loader2, Package, P
 import { cn } from "cn";
 import { PageTitle } from "@/components/site-chrome";
 import { StatusBadge } from "@/components/status";
-import { CountUp, EASE, Guilloche, Stamp } from "@/components/motion";
+import { CountUp, EASE } from "@/components/motion";
 import { VaultSeal } from "@/components/vault-seal";
 import { Button } from "@/components/ui/button";
 import { decodeQr, explorerTx, fmtUsd, type ListingView, type OrderView, type QrPayload } from "@/lib/verityx";
@@ -52,7 +52,10 @@ function Scanner({ onResult }: { onResult: (text: string) => void }) {
     <div className="flex flex-col gap-2">
       <div className="relative overflow-hidden rounded-[1.5rem] bg-ink">
         <video ref={video} className="aspect-square w-full object-cover" muted playsInline />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_42%,color-mix(in_oklch,var(--ink)_65%,transparent)_75%)]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_42%,color-mix(in_oklch,var(--ink)_65%,transparent)_75%)]"
+        />
         <div aria-hidden className="animate-breathe pointer-events-none absolute inset-[14%]">
           {CORNERS.map((c) => (
             <span key={c} className={cn("absolute size-10 border-lime", c)} />
@@ -73,17 +76,27 @@ function Scanner({ onResult }: { onResult: (text: string) => void }) {
   );
 }
 
-const card = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -10, transition: { duration: 0.2 } }, transition: { duration: 0.5, ease: EASE } };
+const NOTHING_TO_CONFIRM: Partial<Record<OrderView["status"], string>> = {
+  created: "The buyer hasn't paid yet, so there's nothing to confirm.",
+  delivered: "Already delivered. The seller has been paid.",
+  refunded: "The buyer was refunded (the deadline passed). Nothing to confirm.",
+  cancelled: "The seller cancelled this order and the buyer was refunded.",
+};
+
+const card = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -10, transition: { duration: 0.2 } },
+  transition: { duration: 0.5, ease: EASE },
+};
 
 export default function CourierApp() {
   // A phone camera opening the QR URL lands here with the payload in the hash (client-only component).
-  const [payload, setPayload] = useState<QrPayload | null>(() =>
-    window.location.hash.length > 1 ? decodeQr(window.location.hash) : null,
-  );
+  const [payload, setPayload] = useState<QrPayload | null>(() => (window.location.hash.length > 1 ? decodeQr(window.location.hash) : null));
   const [scanning, setScanning] = useState(false);
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(() =>
-    window.location.hash.length > 1 && !decodeQr(window.location.hash) ? "This is not a VerityX delivery QR." : null,
+    window.location.hash.length > 1 && !decodeQr(window.location.hash) ? "This is not a VerityX delivery QR." : null
   );
   const [busy, setBusy] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
@@ -132,7 +145,10 @@ export default function CourierApp() {
       const r2 = await fetch("/api/relay", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ orderId: payload.o, tx: tx.serialize({ requireAllSignatures: false }).toString("base64") }),
+        body: JSON.stringify({
+          orderId: payload.o,
+          tx: tx.serialize({ requireAllSignatures: false }).toString("base64"),
+        }),
       });
       const d2 = await r2.json();
       if (!r2.ok) throw new Error(d2.error);
@@ -149,7 +165,11 @@ export default function CourierApp() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-6 pb-12">
-      <PageTitle eyebrow="For couriers" title="Scan. Confirm. Paid." subtitle="Scan the buyer's QR to confirm delivery and release the payment." />
+      <PageTitle
+        eyebrow="For whoever delivers"
+        title="Confirm a delivery"
+        subtitle="For the courier, or the seller delivering in person. Scanning the buyer's QR pays the seller automatically."
+      />
 
       <AnimatePresence mode="wait" initial={false}>
         {signature && o ? (
@@ -160,30 +180,24 @@ export default function CourierApp() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", stiffness: 260, damping: 22 }}
           >
-            <Guilloche className="pointer-events-none absolute -top-32 -right-32 -z-10 size-96 text-ink/10" />
-            <div className="relative w-40">
+            <div className="w-32">
               <VaultSeal state="released" className="text-ink/45" inverse />
-              <span className="absolute -right-8 bottom-2">
-                <Stamp className="bg-lime" delay={0.5}>
-                  Delivered
-                </Stamp>
-              </span>
             </div>
             <div className="flex flex-col gap-1">
               <p className="font-display text-5xl leading-none">Delivered.</p>
-              <p className="text-[15px] text-ink/70">One transaction paid everyone.</p>
+              <p className="text-[15px] text-ink/70">The payment has been released. You can hand over the item and go.</p>
             </div>
             <div className="grid w-full grid-cols-2 gap-2">
               <div className="flex flex-col items-center gap-1 rounded-2xl bg-ink/[0.06] p-3 ring-1 ring-ink/10">
-                <span className="font-mono text-[10px] tracking-[0.14em] uppercase opacity-70">Seller paid</span>
+                <span className="text-xs opacity-70">Seller got</span>
                 <CountUp value={sellerGets / 1e6} className="font-display text-3xl leading-none" delay={0.3} />
               </div>
               <div className="flex flex-col items-center gap-1 rounded-2xl bg-ink p-3 text-lime">
-                <span className="font-mono text-[10px] tracking-[0.14em] uppercase opacity-70">You earned</span>
+                <span className="text-xs opacity-70">Courier got</span>
                 {o.courier && Number(o.courierFee) > 0 ? (
                   <CountUp value={Number(o.courierFee) / 1e6} className="font-display text-3xl leading-none" delay={0.45} />
                 ) : (
-                  <span className="font-display text-3xl leading-none">—</span>
+                  <span className="pt-1 text-sm leading-tight">No courier · fee went to seller</span>
                 )}
               </div>
             </div>
@@ -193,7 +207,7 @@ export default function CourierApp() {
               target="_blank"
               rel="noreferrer"
             >
-              View the payout transaction <ArrowUpRight className="size-4" />
+              View the payment receipt <ArrowUpRight className="size-4" />
             </a>
             <Button
               size="lg"
@@ -212,16 +226,19 @@ export default function CourierApp() {
             {scanning ? (
               <Scanner onResult={accept} />
             ) : (
-              <div className="surface-ink relative isolate flex flex-col items-center gap-6 overflow-hidden rounded-[1.75rem] px-5 pt-8 pb-6 text-center">
-                <Guilloche className="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[30rem] -translate-x-1/2 -translate-y-1/2 text-paper/10" />
-                <div className="animate-breathe relative flex size-32 items-center justify-center">
+              <div className="surface-ink flex flex-col items-center gap-5 rounded-[1.75rem] px-5 pt-7 pb-5 text-center">
+                <div className="animate-breathe relative flex size-24 items-center justify-center">
                   {CORNERS.map((c) => (
-                    <span key={c} className={cn("absolute size-8 border-lime", c)} />
+                    <span key={c} className={cn("absolute size-7 border-lime", c)} />
                   ))}
-                  <ScanLine className="size-12 text-paper" strokeWidth={1.5} />
+                  <ScanLine className="size-10 text-paper" strokeWidth={1.5} />
                 </div>
-                <ol className="flex w-full flex-col gap-2.5 text-left text-sm">
-                  {["Let the buyer check the item first.", "Then scan the QR on their phone."].map((t, i) => (
+                <ol className="flex w-full flex-col gap-2 text-left text-[15px]">
+                  {[
+                    "Let the buyer check the item first.",
+                    "Scan the QR on the buyer's phone.",
+                    "Tap Confirm delivery. The seller is paid right away.",
+                  ].map((t, i) => (
                     <li key={t} className="flex items-center gap-3 rounded-2xl bg-paper/[0.07] px-3.5 py-3 ring-1 ring-paper/10">
                       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-lime font-mono text-[11px] font-bold text-ink">
                         {i + 1}
@@ -233,9 +250,18 @@ export default function CourierApp() {
               </div>
             )}
             {!scanning && (
-              <Button size="lg" className="press cta-lime h-15 rounded-2xl bg-lime text-ink hover:bg-lime text-base font-semibold" onClick={() => setScanning(true)}>
-                <Camera className="size-5" /> Scan delivery QR
-              </Button>
+              <>
+                <Button
+                  size="lg"
+                  className="press cta-lime h-15 rounded-2xl bg-lime text-ink hover:bg-lime text-base font-semibold"
+                  onClick={() => setScanning(true)}
+                >
+                  <Camera className="size-5" /> Scan delivery QR
+                </Button>
+                <p className="text-center text-[13px] text-pretty text-muted-foreground">
+                  No login needed. Scanning never sends money to you, unless you&apos;re the courier the seller added to the order.
+                </p>
+              </>
             )}
           </motion.section>
         ) : !data ? (
@@ -247,18 +273,18 @@ export default function CourierApp() {
         ) : (
           <motion.section key="order" className="flex flex-col" {...card}>
             <div className="flex flex-col gap-4 rounded-t-[1.75rem] bg-card px-5 pt-5 pb-6 ring-1 ring-ink/[0.07]">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-lime">
-                    <Package className="size-5" />
-                  </span>
+              <div className="flex items-start gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-lime">
+                  <Package className="size-5" />
+                </span>
+                <div className="flex min-w-0 flex-col items-start gap-1.5">
                   <h2 className="line-clamp-2 font-display text-[1.75rem] leading-[1.02] text-ink">{data.listing?.title ?? "Order"}</h2>
+                  <StatusBadge status={data.order.status} />
                 </div>
-                <StatusBadge status={data.order.status} />
               </div>
               <dl className="flex flex-col gap-2.5 font-mono text-[13px]">
                 <div className="flex items-end justify-between gap-3 border-b border-dashed border-ink/15 pb-3">
-                  <dt className="text-[10.5px] tracking-[0.14em] text-muted-foreground uppercase">Held in escrow</dt>
+                  <dt className="font-sans text-sm text-muted-foreground">Money held</dt>
                   <dd className="font-display text-4xl leading-none text-ink tabular-nums">{fmtUsd(data.order.total)}</dd>
                 </div>
                 <div className="flex items-baseline gap-2">
@@ -267,10 +293,12 @@ export default function CourierApp() {
                   <dd className="text-ink tabular-nums">{fmtUsd(sellerGets)}</dd>
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <dt className="text-muted-foreground">Courier fee</dt>
+                  <dt className="text-muted-foreground">Delivery fee</dt>
                   <span aria-hidden className="flex-1 border-b border-dotted border-ink/20" />
-                  <dd className={data.order.courier ? "rounded bg-lime px-1.5 font-semibold text-ink tabular-nums" : "text-muted-foreground"}>
-                    {data.order.courier ? fmtUsd(data.order.courierFee) : "to seller"}
+                  <dd
+                    className={data.order.courier ? "rounded bg-lime px-1.5 font-semibold text-ink tabular-nums" : "text-muted-foreground"}
+                  >
+                    {data.order.courier ? `${fmtUsd(data.order.courierFee)} to courier` : "goes to seller"}
                   </dd>
                 </div>
               </dl>
@@ -278,20 +306,23 @@ export default function CourierApp() {
             <div className="perforate-b h-3 bg-card" />
             <div className="mt-3">
               {data.order.status === "funded" ? (
-                <Button
-                  size="lg"
-                  className="press relative h-15 w-full overflow-hidden rounded-2xl text-base font-semibold"
-                  disabled={busy}
-                  onClick={confirmDelivery}
-                >
-                  {!busy && <span aria-hidden className="animate-shimmer pointer-events-none absolute inset-0 opacity-50" />}
-                  {busy ? <Loader2 className="size-5 animate-spin" /> : <PackageCheck className="size-5" />}
-                  {busy ? "Releasing payment…" : "Confirm delivery"}
-                </Button>
+                <div className="flex flex-col gap-2">
+                  <p className="text-center text-[13px] text-muted-foreground">Has the buyer checked the item? Then confirm.</p>
+                  <Button
+                    size="lg"
+                    className="press relative h-15 w-full overflow-hidden rounded-2xl text-base font-semibold"
+                    disabled={busy}
+                    onClick={confirmDelivery}
+                  >
+                    {!busy && <span aria-hidden className="animate-shimmer pointer-events-none absolute inset-0 opacity-50" />}
+                    {busy ? <Loader2 className="size-5 animate-spin" /> : <PackageCheck className="size-5" />}
+                    {busy ? "Paying the seller…" : "Confirm delivery"}
+                  </Button>
+                </div>
               ) : (
                 <p className="flex gap-2 rounded-2xl bg-card p-3.5 text-sm text-ink ring-1 ring-ink/10">
                   <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                  This order is {data.order.status} — nothing to confirm.
+                  {NOTHING_TO_CONFIRM[data.order.status] ?? "Nothing to confirm for this order."}
                 </p>
               )}
             </div>
@@ -314,7 +345,15 @@ export default function CourierApp() {
         )}
       </AnimatePresence>
       {payload && !signature && (
-        <Button variant="ghost" className="h-11 rounded-2xl text-muted-foreground" onClick={() => { setPayload(null); setData(null); setError(null); }}>
+        <Button
+          variant="ghost"
+          className="h-11 rounded-2xl text-muted-foreground"
+          onClick={() => {
+            setPayload(null);
+            setData(null);
+            setError(null);
+          }}
+        >
           <RotateCcw className="size-4" /> Scan a different QR
         </Button>
       )}
