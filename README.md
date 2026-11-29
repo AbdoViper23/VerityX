@@ -149,5 +149,8 @@ BASE=https://localhost:3000 npx tsx scripts/e2e-api.ts
 cd mobile && npm install && npx expo run:android
 ```
 
+## Credits
+Demo product photo: "Leather handbag by Les cuirs d'Agathe (DSC07738)" by Trougnouf (Benoit Brummer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Leather_handbag_by_Les_cuirs_d%27Agathe_(DSC07738).jpg) (cropped).
+
 ## License
 MIT — see [LICENSE](LICENSE).
