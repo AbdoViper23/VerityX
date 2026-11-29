@@ -46,10 +46,22 @@ export function useSolanaAccount() {
 function GoogleIcon() {
   return (
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z" />
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z" />
-      <path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.94l3.66-2.84z" />
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z" />
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.94l3.66-2.84z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
+      />
     </svg>
   );
 }
@@ -71,12 +83,11 @@ export function LoginCard({
 }) {
   return (
     <motion.div className={gateCard} {...enter}>
-      <Guilloche className="pointer-events-none absolute -top-24 -right-24 size-56 text-ink/[0.08]" spin={false} />
-      <div className="relative flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5">
         <p className="font-display text-[2rem] leading-none text-ink">{title}</p>
-        {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+        {subtitle && <p className="text-[15px] text-pretty text-muted-foreground">{subtitle}</p>}
       </div>
-      <div className="relative flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5">
         <Button size="lg" variant="outline" className="press h-13 gap-3 rounded-2xl text-base font-semibold" onClick={onGoogle}>
           <GoogleIcon /> Continue with Google
         </Button>
@@ -84,8 +95,8 @@ export function LoginCard({
           <Mail className="size-5 text-muted-foreground" /> Continue with email
         </Button>
       </div>
-      <p className="relative flex items-center justify-center gap-1.5 text-center font-mono text-[10.5px] tracking-[0.08em] text-muted-foreground uppercase">
-        <Lock className="size-3.5" /> Secured by Pollar · no seed phrase
+      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+        <Lock className="size-3.5" /> No app to install, no password to remember.
       </p>
     </motion.div>
   );
@@ -126,7 +137,11 @@ export function LoginGate({
             <p className="text-sm text-muted-foreground">One last step to get your secure account ready.</p>
           </div>
         </div>
-        <Button size="lg" className="press h-13 rounded-2xl text-base font-semibold" onClick={() => void pollar.createWallet().catch(() => {})}>
+        <Button
+          size="lg"
+          className="press h-13 rounded-2xl text-base font-semibold"
+          onClick={() => void pollar.createWallet().catch(() => {})}
+        >
           Create my wallet
         </Button>
       </motion.div>
@@ -174,7 +189,9 @@ export function AccountCardView({
   onCopy,
   onAddFunds,
   onLogout,
+  compact = false,
 }: {
+  compact?: boolean;
   email?: string | null;
   address: string;
   balance: string;
@@ -186,6 +203,54 @@ export function AccountCardView({
   onLogout: () => void;
 }) {
   const initial = (email?.[0] ?? "•").toUpperCase();
+  if (compact) {
+    return (
+      <motion.div className="paper-card flex flex-col gap-3 p-3.5" {...enter}>
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-lime">
+            {initial}
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-sm font-semibold text-ink" title={address}>
+              {email ?? shortAddr(address)}
+            </span>
+            <span className="text-[13px] text-muted-foreground">
+              Balance <span className="font-mono font-semibold text-ink tabular-nums">{balance}</span>
+            </span>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="size-10 text-muted-foreground"
+            aria-label="Refresh balance"
+            title="Refresh balance"
+            onClick={onRefresh}
+          >
+            <RefreshCw className={`size-4 ${balanceLoading ? "animate-spin" : ""}`} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="size-10 text-muted-foreground"
+            aria-label="Log out"
+            title="Log out"
+            onClick={onLogout}
+          >
+            <LogOut className="size-4" />
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="outline" className="press h-10 rounded-xl" onClick={onCopy}>
+            {copied ? <Check className="size-4 text-brand" /> : <Copy className="size-4" />}
+            {copied ? "Copied" : "Copy address"}
+          </Button>
+          <Button className="press cta-lime h-10 rounded-xl bg-lime font-semibold text-ink hover:bg-lime" onClick={onAddFunds}>
+            <Plus className="size-4" /> Add funds
+          </Button>
+        </div>
+      </motion.div>
+    );
+  }
   return (
     <motion.div
       className="surface-ink relative isolate flex flex-col gap-5 overflow-hidden rounded-[1.75rem] p-5 shadow-xl shadow-ink/20"
@@ -250,7 +315,7 @@ export function AccountCardView({
   );
 }
 
-export function AccountChip() {
+export function AccountChip({ compact = false }: { compact?: boolean }) {
   const { pollar, address } = useSolanaAccount();
   const balance = useUsdcBalance();
   const [copied, setCopied] = useState(false);
@@ -279,6 +344,7 @@ export function AccountChip() {
       onCopy={copyAddress}
       onAddFunds={() => pollar.openReceiveModal()}
       onLogout={() => pollar.logout()}
+      compact={compact}
     />
   );
 }

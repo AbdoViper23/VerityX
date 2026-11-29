@@ -7,8 +7,8 @@ import { CountUp } from "@/components/motion";
 import { explorerTx, type OrderStatus } from "@/lib/verityx";
 
 const LABEL: Record<OrderStatus, string> = {
-  created: "Awaiting payment",
-  funded: "Protected",
+  created: "Waiting for payment",
+  funded: "Money held",
   delivered: "Delivered",
   refunded: "Refunded",
   cancelled: "Cancelled",
@@ -80,7 +80,7 @@ export function fmtDuration(secs: number) {
 export function ReputationBadge({ r }: { r: { delivered: number; refunded: number; cancelled: number; volume: string } }) {
   const vol = Number(r.volume) / 1e6;
   const stats = [
-    { value: r.refunded, label: "expired" },
+    { value: r.refunded, label: "refunded (late)" },
     { value: r.cancelled, label: "cancelled" },
   ];
   return (
@@ -94,7 +94,7 @@ export function ReputationBadge({ r }: { r: { delivered: number; refunded: numbe
             <BadgeCheck className="size-4 text-brand" />
             {r.delivered === 1 ? "delivery" : "deliveries"} completed
           </span>
-          <span className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">verified on-chain</span>
+          <span className="text-xs text-muted-foreground">Public record, can&apos;t be faked</span>
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">

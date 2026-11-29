@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AlertCircle, ArrowRight, Check, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, Loader2, ShieldCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
@@ -92,9 +92,9 @@ function PayButton({ listingId, buyer, totalBase }: { listingId: string; buyer: 
 }
 
 const PHASES: { key: Exclude<Phase, "idle">; label: string }[] = [
-  { key: "creating", label: "Preparing your protected order…" },
-  { key: "paying", label: "Sending payment…" },
-  { key: "confirming", label: "Locking your money in escrow…" },
+  { key: "creating", label: "Preparing your order…" },
+  { key: "paying", label: "Sending your payment…" },
+  { key: "confirming", label: "Holding your money safely…" },
 ];
 
 /** Presentational pay button + progress (exported for UI previews). */
@@ -129,7 +129,7 @@ export function PayCta({
                   </span>
                   <span className="flex flex-col">
                     <span className="font-semibold">Pay {fmtUsd(totalBase)}</span>
-                    <span className="text-[12px] font-normal text-paper/65">Protected until delivery</span>
+                    <span className="text-[12px] font-normal text-paper/65">Held safely until you get your order</span>
                   </span>
                 </span>
                 <ArrowRight className="relative size-5 transition-transform group-hover/pay:translate-x-1" />
@@ -184,9 +184,7 @@ export function PayCta({
           </motion.p>
         )}
       </AnimatePresence>
-      <p className="flex items-center justify-center gap-1.5 text-center font-mono text-[10.5px] tracking-[0.08em] text-muted-foreground uppercase">
-        <Lock className="size-3.5" /> Held in escrow until delivery · refund if late
-      </p>
+      {!busy && <p className="text-center text-[13px] text-muted-foreground">Next: you&apos;ll get your delivery QR on the order page.</p>}
     </div>
   );
 }
@@ -194,10 +192,10 @@ export function PayCta({
 export default function Checkout({ listingId, totalBase }: { listingId: string; totalBase: number }) {
   return (
     <PollarShell>
-      <LoginGate title="Log in to pay" subtitle="Use Google or your email — no crypto wallet needed.">
+      <LoginGate title="Log in to pay" subtitle="Use Google or your email. It takes a few seconds.">
         {(address) => (
           <div className="flex flex-col gap-3">
-            <AccountChip />
+            <AccountChip compact />
             <PayButton listingId={listingId} buyer={address} totalBase={totalBase} />
           </div>
         )}

@@ -1,22 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, Lock, Mail, ScanLine, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Lock, RotateCcw, ScanLine, ShieldCheck } from "lucide-react";
 import { cn } from "cn";
 import { LogoGlyph } from "@/components/brand";
 import { Eyebrow } from "@/components/site-chrome";
-import { CountUp, Guilloche, KineticText, Reveal, Stagger, StaggerItem, Stamp } from "@/components/motion";
-import { CountdownRing, Float, Parallax, ScrollLine, Swash } from "@/components/landing";
+import { CountUp, KineticText, Reveal, Stagger, StaggerItem, Stamp } from "@/components/motion";
+import { CountdownRing, Parallax, Swash } from "@/components/landing";
 import { EscrowFlow, MiniQr } from "@/components/escrow-flow";
 import { VaultSeal } from "@/components/vault-seal";
-
-const TRUST = [
-  "Solana devnet",
-  "Anchor escrow program",
-  "USDC settlement",
-  "Google / email login via Pollar",
-  "1 atomic payout transaction",
-  "Permissionless refund after deadline",
-  "Open source · MIT",
-];
 
 const ctaInk =
   "press cta-ink inline-flex h-13 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -68,7 +58,7 @@ export default function Home() {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-10 pb-16 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pt-20 lg:pb-28">
           <div className="flex flex-col gap-7">
             <Reveal y={10}>
-              <Eyebrow>Escrow checkout for WhatsApp &amp; Instagram sellers</Eyebrow>
+              <Eyebrow>For WhatsApp &amp; Instagram sellers</Eyebrow>
             </Reveal>
             <h1 className="font-display text-[3.35rem] leading-[0.92] tracking-[-0.025em] text-ink sm:text-[5.25rem] lg:text-[5.75rem]">
               <KineticText segments={[{ text: "Pay strangers online like it's" }]} />{" "}
@@ -79,8 +69,8 @@ export default function Home() {
             </h1>
             <Reveal delay={0.5} className="flex flex-col gap-7">
               <p className="max-w-[34rem] text-lg leading-relaxed text-pretty text-ink/70 sm:text-xl">
-                Send a payment link. The buyer&apos;s money waits in an on-chain vault until the item is in their hands — then
-                seller and courier are paid in one tap at the door.
+                Send your buyer a payment link. Their money is held safely until the item is in their hands. Then you&apos;re paid at the
+                door with one scan.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link href="/sell" className={ctaInk}>
@@ -91,7 +81,7 @@ export default function Home() {
                 </Link>
               </div>
               <ul className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11.5px] tracking-wide text-ink/60 uppercase">
-                {["Google or email login", "No wallet app", "Refund if not delivered"].map((t) => (
+                {["Google or email login", "Nothing to install", "Refund if not delivered"].map((t) => (
                   <li key={t} className="flex items-center gap-1.5">
                     <Check className="size-3.5 text-brand" strokeWidth={3} /> {t}
                   </li>
@@ -101,25 +91,10 @@ export default function Home() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[24rem] lg:mr-0">
-            <Float className="absolute top-28 -left-40 z-10 hidden xl:block" delay={1.1}>
-              <WhatsAppBubble />
-            </Float>
             <Reveal delay={0.25} y={30}>
               <EscrowFlow className="lg:rotate-[1.2deg]" />
             </Reveal>
           </div>
-        </div>
-      </section>
-
-      {/* ---------- Trust strip ---------- */}
-      <section aria-label="What it's built on" className="surface-ink relative overflow-hidden py-4">
-        <div className="flex w-max animate-marquee items-center hover:[animation-play-state:paused]">
-          {[...TRUST, ...TRUST].map((t, i) => (
-            <span key={i} className="flex items-center gap-6 pr-6 font-mono text-[12px] tracking-[0.14em] whitespace-nowrap text-paper/80 uppercase">
-              {t}
-              <LogoGlyph className="h-2.5 w-auto text-lime" />
-            </span>
-          ))}
         </div>
       </section>
 
@@ -130,19 +105,17 @@ export default function Home() {
             <Reveal className="flex flex-col gap-4">
               <Eyebrow>How it works</Eyebrow>
               <h2 className="font-display text-[2.9rem] leading-[0.95] tracking-[-0.02em] text-ink sm:text-6xl">
-                Three steps. <span className="italic text-brand">No trust required.</span>
+                Three steps. <span className="italic text-brand">No leap of faith.</span>
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="max-w-md text-[17px] text-pretty text-ink/65 lg:justify-self-end">
-                Social commerce runs on &ldquo;send me the money first&rdquo;. VerityX replaces that leap of faith with a vault both
-                sides can verify.
+                No more &ldquo;send me the money first&rdquo;. The money waits in the middle until the buyer has the item.
               </p>
             </Reveal>
           </div>
-          <ScrollLine />
-          <Stagger as="ol" inView className="-mt-10 grid gap-10 sm:grid-cols-3 sm:gap-6">
-            <StepCard n="01" title="Seller sends a link" body="Create a protected payment link in 20 seconds and paste it into WhatsApp or Instagram.">
+          <Stagger as="ol" inView className="-mt-4 grid gap-10 sm:grid-cols-3 sm:gap-6">
+            <StepCard n="01" title="Seller sends a link" body="Make a payment link in 20 seconds and send it on WhatsApp or Instagram.">
               <div className="flex scale-90 flex-col items-end gap-2">
                 <WhatsAppBubble />
               </div>
@@ -150,7 +123,7 @@ export default function Home() {
             <StepCard
               n="02"
               title="Buyer pays, money is held"
-              body="Log in with Google or email and pay in USDC. The funds sit in an escrow the seller can't touch."
+              body="The buyer logs in with Google or email and pays. Nobody can touch the money yet."
             >
               <div className="flex flex-col items-center gap-2">
                 <div className="relative">
@@ -164,8 +137,8 @@ export default function Home() {
             </StepCard>
             <StepCard
               n="03"
-              title="Courier scans, everyone is paid"
-              body="The buyer checks the item, then shows a QR. One Solana transaction pays seller, courier and fee."
+              title="Check, scan, paid"
+              body="The buyer checks the item and shows a QR. One scan pays the seller (and the courier)."
             >
               <div className="flex items-center gap-4">
                 <div className="relative w-24 overflow-hidden rounded-xl bg-white p-1.5 shadow-md ring-1 ring-black/5">
@@ -186,6 +159,15 @@ export default function Home() {
               </div>
             </StepCard>
           </Stagger>
+          <Reveal className="flex items-start gap-3 rounded-2xl bg-card p-4 ring-1 ring-ink/[0.08] sm:items-center">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime text-ink">
+              <RotateCcw className="size-4" />
+            </span>
+            <p className="text-[15px] text-pretty text-ink">
+              <span className="font-semibold">Not delivered in time?</span> After the deadline the buyer taps once and gets all the money
+              back.
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -200,7 +182,10 @@ export default function Home() {
 
         <Stagger inView className="grid gap-4 md:grid-cols-6">
           <StaggerItem className="surface-ink relative isolate flex min-h-[22rem] flex-col justify-between gap-8 overflow-hidden rounded-[2rem] p-7 md:col-span-4 md:row-span-2 md:p-9">
-            <Parallax className="pointer-events-none absolute -right-36 -bottom-40 -z-10 sm:-right-16 sm:-bottom-24 lg:-bottom-16" distance={40}>
+            <Parallax
+              className="pointer-events-none absolute -right-36 -bottom-40 -z-10 sm:-right-16 sm:-bottom-24 lg:-bottom-16"
+              distance={40}
+            >
               <VaultSeal state="locked" className="w-[20rem] text-paper/30 sm:w-[24rem] sm:text-paper/45" />
             </Parallax>
             <div className="flex flex-col gap-3">
@@ -209,25 +194,12 @@ export default function Home() {
               </span>
               <h3 className="font-display text-5xl leading-none sm:text-6xl">Held, not sent.</h3>
               <p className="max-w-[19rem] text-[15px] text-paper/75 sm:max-w-xs">
-                Your payment waits in a program-owned escrow account. Not VerityX, not the seller — nobody can move it except the
-                delivery QR or the deadline.
+                The payment waits in a locked account. Not VerityX, not the seller: only the buyer&apos;s QR or the deadline can move it.
               </p>
             </div>
             <div className="flex flex-col gap-1">
               <CountUp value={0} from={44} className="font-mono text-5xl font-semibold text-lime sm:text-6xl" duration={2.2} />
               <span className="font-mono text-[11px] tracking-[0.16em] text-paper/55 uppercase">reaches the seller before delivery</span>
-            </div>
-          </StaggerItem>
-
-          <StaggerItem className="paper-card flex flex-col gap-5 p-6 md:col-span-2">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex flex-col gap-1.5">
-                <h3 className="text-lg font-semibold tracking-tight text-ink">Check before you release</h3>
-                <p className="text-sm text-muted-foreground">Inspect the item at the door. Only your QR releases the money.</p>
-              </div>
-              <div className="relative w-16 shrink-0 -rotate-3 overflow-hidden rounded-lg bg-white p-1 shadow-md ring-1 ring-black/5">
-                <MiniQr className="block w-full text-ink" />
-              </div>
             </div>
           </StaggerItem>
 
@@ -238,11 +210,11 @@ export default function Home() {
             </div>
             <div className="flex flex-col gap-1.5">
               <h3 className="text-lg font-semibold tracking-tight">Late? Get it back.</h3>
-              <p className="text-sm text-ink/70">Past the deadline, one tap returns your money. Anyone can trigger it.</p>
+              <p className="text-sm text-ink/70">Past the deadline, one tap returns all of it.</p>
             </div>
           </StaggerItem>
 
-          <StaggerItem className="paper-card flex flex-col gap-4 p-6 md:col-span-3">
+          <StaggerItem className="paper-card flex flex-col gap-4 p-6 md:col-span-2">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-lg font-semibold tracking-tight text-ink">Reputation you can verify</h3>
               <BadgeCheck className="size-5 text-brand" />
@@ -251,23 +223,12 @@ export default function Home() {
               <CountUp value={24} prefix="" decimals={0} className="font-display text-7xl leading-[0.8] text-ink" duration={1.6} />
               <div className="flex flex-col pb-1">
                 <span className="text-sm font-semibold text-ink">deliveries completed</span>
-                <span className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">example seller · on-chain</span>
+                <span className="text-xs text-muted-foreground">example seller</span>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground">Every payout bumps a counter in the seller&apos;s on-chain profile. It can&apos;t be bought or faked.</p>
-          </StaggerItem>
-
-          <StaggerItem className="paper-card flex flex-col gap-4 p-6 md:col-span-3">
-            <h3 className="text-lg font-semibold tracking-tight text-ink">No crypto homework</h3>
-            <p className="text-sm text-muted-foreground">Google or email login. No seed phrase, no wallet app, no gas to buy. It feels like any checkout.</p>
-            <div className="grid grid-cols-2 gap-2" aria-hidden>
-              <span className="flex h-11 items-center justify-center gap-2 rounded-xl bg-card text-sm font-medium ring-1 ring-ink/10">
-                <span className="font-bold text-[#4285F4]">G</span> Google
-              </span>
-              <span className="flex h-11 items-center justify-center gap-2 rounded-xl bg-card text-sm font-medium ring-1 ring-ink/10">
-                <Mail className="size-4 text-muted-foreground" /> Email
-              </span>
-            </div>
+            <p className="text-sm text-muted-foreground">
+              Every completed delivery is added to the seller&apos;s public record. It can&apos;t be bought or faked.
+            </p>
           </StaggerItem>
         </Stagger>
       </section>
@@ -276,13 +237,13 @@ export default function Home() {
       <section className="border-y border-ink/[0.08] bg-card/50">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
           <Reveal className="flex flex-col gap-5">
-            <Eyebrow>Under the hood</Eyebrow>
+            <Eyebrow>Under the hood · for the curious</Eyebrow>
             <h2 className="font-display text-[2.9rem] leading-[0.95] tracking-[-0.02em] text-ink sm:text-6xl">
               One transaction. <span className="italic text-brand">Three payouts.</span>
             </h2>
             <p className="max-w-md text-[17px] text-pretty text-ink/65">
-              The courier&apos;s scan signs a single Solana transaction. It releases the escrow, splits it, and records the delivery —
-              all or nothing. Our relayer pays the gas but can&apos;t redirect a cent.
+              The scan signs one Solana transaction that releases the escrow, splits it and records the delivery, all or nothing. Our
+              relayer pays the network fee but can&apos;t redirect a cent.
             </p>
             <ul className="flex flex-col gap-2.5 font-mono text-[12.5px] text-ink/75">
               {[
@@ -346,18 +307,17 @@ export default function Home() {
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
         <Reveal>
           <div className="surface-ink relative isolate overflow-hidden rounded-[2.25rem] px-7 py-14 sm:px-14 sm:py-20">
-            <Guilloche className="pointer-events-none absolute top-1/2 right-[-10rem] -z-10 size-[34rem] -translate-y-1/2 text-paper/15" />
             <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex max-w-xl flex-col gap-4">
                 <h2 className="font-display text-5xl leading-[0.92] tracking-[-0.02em] sm:text-7xl">
                   Sell to anyone. <span className="text-lime italic">Get paid for sure.</span>
                 </h2>
-                <p className="text-paper/70 sm:text-lg">Create your first protected payment link in about 20 seconds.</p>
+                <p className="text-paper/70 sm:text-lg">Make your first payment link in about 20 seconds.</p>
               </div>
               <Link
                 href="/sell"
                 className={cn(
-                  "press cta-lime inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full px-8 text-base font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-lime/50",
+                  "press cta-lime inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full px-8 text-base font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-lime/50"
                 )}
               >
                 Create a payment link <ArrowRight className="size-4" />

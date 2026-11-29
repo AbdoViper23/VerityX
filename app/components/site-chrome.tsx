@@ -9,23 +9,23 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <div className="flex items-center gap-1 sm:gap-2">
-          <nav className="hidden items-center gap-1 text-sm font-medium text-ink/70 sm:flex">
-            <Link href="/#how" className="rounded-lg px-3 py-2 transition-colors hover:bg-ink/5 hover:text-ink">
+          <nav className="flex items-center gap-0.5 text-sm font-medium text-ink/70 sm:gap-1">
+            <Link href="/#how" className="hidden rounded-lg px-3 py-2 transition-colors hover:bg-ink/5 hover:text-ink sm:block">
               How it works
             </Link>
-            <Link href="/sell" className="rounded-lg px-3 py-2 transition-colors hover:bg-ink/5 hover:text-ink">
+            <Link href="/sell" className="rounded-lg px-2.5 py-2 transition-colors hover:bg-ink/5 hover:text-ink sm:px-3">
               Sell
             </Link>
-            <Link href="/courier" className="rounded-lg px-3 py-2 transition-colors hover:bg-ink/5 hover:text-ink">
-              Courier
+            <Link href="/courier" className="rounded-lg px-2.5 py-2 transition-colors hover:bg-ink/5 hover:text-ink sm:px-3">
+              Deliver
             </Link>
           </nav>
           <span
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 font-mono text-[10.5px] font-medium tracking-[0.14em] text-paper uppercase"
-            title="Running on Solana devnet with test USDC — no real money moves."
+            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.12em] whitespace-nowrap text-paper uppercase sm:px-3"
+            title="Test mode: Solana devnet with test USDC. No real money moves."
           >
-            <span className="animate-pulse-ring size-1.5 rounded-full bg-lime text-lime" />
-            Devnet
+            <span className="size-1.5 rounded-full bg-lime" />
+            Test mode
           </span>
         </div>
       </div>
@@ -39,7 +39,7 @@ export function SiteFooter() {
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-4 pt-7 sm:flex-row sm:justify-between sm:px-6">
         <p className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
           <LogoGlyph className="h-3 w-auto text-brand" />
-          Funds held by an on-chain escrow · Solana devnet
+          Test mode · Solana devnet · no real money
         </p>
         <nav className="flex items-center gap-1 text-sm text-muted-foreground">
           <Link href="/sell" className="rounded-md px-2.5 py-2 transition-colors hover:text-ink">
@@ -49,7 +49,7 @@ export function SiteFooter() {
             /
           </span>
           <Link href="/courier" className="rounded-md px-2.5 py-2 transition-colors hover:text-ink">
-            Courier
+            Deliver
           </Link>
         </nav>
       </div>
