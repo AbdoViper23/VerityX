@@ -65,10 +65,6 @@ export default function Home() {
     <main className="flex flex-1 flex-col overflow-x-clip">
       {/* ---------- Hero ---------- */}
       <section className="relative">
-        <Guilloche
-          className="pointer-events-none absolute top-[-14rem] right-[-18rem] -z-10 size-[44rem] text-ink/[0.07] sm:top-[-18rem] sm:right-[-12rem] sm:size-[58rem]"
-          strokeWidth={0.3}
-        />
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-10 pb-16 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pt-20 lg:pb-28">
           <div className="flex flex-col gap-7">
             <Reveal y={10}>
