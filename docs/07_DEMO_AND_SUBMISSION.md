@@ -1,6 +1,9 @@
 # 07 — Demo video, README, submission
 
-## Demo video (target 2:45, hard max < 3:00 — check length before uploading)
+## Demo video — **done: https://youtu.be/nOu1OcX57Vs (2:31)**
+Final cut: story scenes (seller Emma, buyer Lily) + real screen recordings of the live app and its devnet transactions; English voice-over, captions. Original plan below.
+
+### Original plan (target 2:45, hard max < 3:00)
 Record the real product on devnet. Screen-record two phones (buyer + courier) or browser windows in mobile view, plus the seller view. Voice-over in English, subtitles optional.
 
 | Time | Scene | Voice-over (keep it tight) |
@@ -27,11 +30,13 @@ Tips: pre-fund wallets, pre-create the expired order (start its 2-min timer befo
 10. Team, license (MIT)
 
 ## Submission checklist
-- [ ] Program deployed to devnet, ID in README, Config initialized
-- [ ] Live URL works in incognito on a phone (HTTPS)
-- [ ] Demo video < 3:00, uploaded (YouTube unlisted/Loom), link opens without login
+- [x] Program deployed to devnet, ID in README, Config initialized
+- [x] Live URL works on a phone (HTTPS) — https://verityx-protocol.vercel.app
+- [x] Demo video < 3:00 (2:31), uploaded — https://youtu.be/nOu1OcX57Vs
+- [x] Courier APK published — [GitHub release `courier-v0.1.0`](https://github.com/AbdoViper23/VerityX/releases/latest)
+- [x] Repo **public**, MIT `LICENSE`
+- [x] No secrets in history (scanned all commits: env/keypair files, JWTs, API keys, keypair arrays, DB URLs — clean)
+- [x] `.env.example` complete; `/spike` hidden in production (404 unless `ENABLE_SPIKE=1`)
 - [ ] (Optional) technical walkthrough ≤ 5:00
-- [ ] Repo **public**, MIT `LICENSE`, no secrets in history (`git log -p | grep -i -E "secret|private|service_role"` quick check)
-- [ ] `.env.example` complete; `/spike` page removed or hidden
-- [ ] Submission form: description, tracks selected (Best App Overall, Pollar Payments, local track if eligible), team members invited, all links
-- [ ] Submitted before the internal target (18:00 Cairo)
+- [ ] Submission form: description, tracks selected (Best App Overall, Pollar Payments, Solana Mobile, local track if eligible), team members invited, all links
+- [ ] Submitted before the deadline

@@ -75,6 +75,23 @@ sequenceDiagram
   App-->>Courier: success + explorer link
 ```
 
+### Native courier app (Solana Mobile, `mobile/`)
+Same instruction, but the courier's own wallet pays and sends it over Mobile Wallet Adapter — no relayer:
+```mermaid
+sequenceDiagram
+  participant App as VerityX Courier (Android)
+  participant W as Wallet (MWA)
+  participant API as Next.js API
+  participant Prog as verityx_escrow
+  App->>W: connect (MWA)
+  App->>App: camera scan → orderId + deliverySecret
+  App->>API: POST /api/orders/:id/confirm-tx {deliveryPubkey, feePayer: courier wallet}
+  API-->>App: unsigned tx (feePayer = courier wallet, ix = confirm_delivery)
+  App->>App: partiallySignTransaction(deliveryKeypair)
+  App->>W: signAndSendTransactions
+  W->>Prog: atomic payout (destinations fixed by the order, not by the submitter)
+```
+
 ## Sequence — refund / cancel
 - **Expiry:** after `deadline`, anyone calls `refund` → whole vault balance → buyer ATA; status=Refunded; if the order was Funded, `seller_profile.refunded_count += 1`. In the UI the buyer presses "Get my money back" (relayer submits it so the buyer needs no SOL).
 - **Seller cancel:** seller presses Cancel in dashboard → API checks the session belongs to the seller → relayer calls `cancel_order` → refund to buyer; `cancelled_count += 1`.

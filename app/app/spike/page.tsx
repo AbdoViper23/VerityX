@@ -1,13 +1,8 @@
-"use client";
-
-// Throwaway Pollar spike (docs/04_POLLAR.md §4). Delete or hide before submission.
-import dynamic from "next/dynamic";
-
-const SpikeApp = dynamic(() => import("./spike-app"), {
-  ssr: false,
-  loading: () => <p className="p-4">Loading Pollar…</p>,
-});
+// Pollar research spike (docs/04_POLLAR.md §4). Hidden in production; set ENABLE_SPIKE=1 to open it.
+import { notFound } from "next/navigation";
+import SpikeLoader from "./spike-loader";
 
 export default function SpikePage() {
-  return <SpikeApp />;
+  if (process.env.NODE_ENV === "production" && process.env.ENABLE_SPIKE !== "1") notFound();
+  return <SpikeLoader />;
 }

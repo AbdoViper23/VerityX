@@ -1,36 +1,49 @@
 # PROGRESS (keep short; update after each milestone)
 
-Last update: Sat 28 Nov ~22:45 Cairo · project renamed Amana → **VerityX** · repo: github.com/AbdoViper23/VerityX
+Last update: Sun 29 Nov 2026 · repo: github.com/AbdoViper23/VerityX (public)
+
+## Links
+- Demo video (2:31): https://youtu.be/nOu1OcX57Vs
+- Live app: https://verityx-protocol.vercel.app (Vercel, auto-deploys from `main`, root `app/`)
+- Program: `GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e` (devnet) · Config PDA `3Qo6k9H7eM44L94yWhBcZ3ECnCfQzFHBzNhUkdgoFJQD` · fee 150 bps
+- Courier APK: https://github.com/AbdoViper23/VerityX/releases/latest (`courier-v0.1.0`, built by GitHub Actions)
 
 ## Status
-- [~] M0 Setup — repo + GitHub remote, Anchor, Next.js, Vercel project `verityx`, `.env.local`, devnet SOL done. Pending: Supabase, Pollar key, Helius RPC, dev-buyer USDC
-- [ ] M1 Pollar spike → results below
-- [x] M2 Program deployed to devnet — Program ID: `GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e` (https://explorer.solana.com/address/GGbf9XpxUfWhyMpqFtiPAmiUiBE4n3x87gorTkr8dQ2e?cluster=devnet) · Config PDA `3Qo6k9H7eM44L94yWhBcZ3ECnCfQzFHBzNhUkdgoFJQD` (init tx `3w52ErbEj8C4Bk2KzBfgjmRommr5hzaSM6r6eZYivXo7gePfyhgMNqUHTDLR9wYeY4iy14vm6y53bFkT4onqGc8M`) · fee 150 bps · 12 tests green
-- [x] M3 App + API — routes, /api/relay validation, pages /sell /p /o /courier. **Golden path verified on devnet** via `scripts/e2e-api.ts` (seller +0.985, courier +0.20, treasury +0.015; relay rejected missing sig / priority-fee / redirected payout):
-  create [5S4832…](https://explorer.solana.com/tx/5S4832uGTgUrm4mnztQneFCswgfkgEkedRfcys6xS3S1PxYkuAVh8QXUToKGoehrVNXrnNyXQJMFH8DHhniHWSK9?cluster=devnet) · fund [3mAMy6…](https://explorer.solana.com/tx/3mAMy64runkPhxUZwGny3b9ChaCSuzZ3BJ8CnEhXFM63ZVR6CdMHtbrTej9sBw1NzRmJ6c9JkNKtfA77qLtpZQAt?cluster=devnet) · confirm [4aAgmn…](https://explorer.solana.com/tx/4aAgmnP5veGLXFek7JHkNXncMVmjfxq4cEHUczgCqmdohqhhk8EpvA2U1iLVKysYf1PcoKcRDB7YzSoTqAivvY6J?cluster=devnet) · refund [1eYo3W…](https://explorer.solana.com/tx/1eYo3Wedk9BNUBZ6pc9aRP3uignAtA582oq2VGVaxeZvtkXDM37cD699AjBmUDY2fPv5HiXeqi2tPxQUnCRStkU?cluster=devnet)
-- [~] M4 End-to-end on Vercel — https://verityx-protocol.vercel.app (auto-deploys from GitHub `main`, root `app/`), Supabase project `verityx` migrated. **API golden path green on production**: create [5AAZKn…](https://explorer.solana.com/tx/5AAZKnjufTjLTrBnB4R3SMJEowdJRpJnWVNMdgF7MqpVJEr6f42Nggupsfcosui91UoLDg6tiXnmr4PTfaAaqwXz?cluster=devnet) · fund [3NNv9e…](https://explorer.solana.com/tx/3NNv9eGZte5gnMXjYgS78JSkfdJZ4GiWbN7ugEE8pUCx5STQrhrriMes1GjM2XGGRgci6WEtRGgh6pikTpNpeDyB?cluster=devnet) · confirm [32K4Qg…](https://explorer.solana.com/tx/32K4QGcnwtNZUEiwMV3GzYKsogSaoxryexHPz1uwJ58TwzjDu5yugTUZTxJzeaVhBn17j5LVmDSZGzCZZSvdn6ar?cluster=devnet) · refund [433dAZ…](https://explorer.solana.com/tx/433dAZQ6CGBzZUqekhw5wuHnw1iYGES6QcZVbQYrsnwv5thJXAr2bdwpePiPvhG3CX7k1X3jSi9MJJxi5gMCwEXF?cluster=devnet). Pending: real phone test with Pollar login/pay (confirms spike step D).
-- [ ] M5 Polish
-- [ ] M6 Video + README — Video: `TBD`
+- [x] M0 Setup — Anchor 1.2.2 / Solana 4.1.2, Next.js, Vercel, Supabase (`verityx`, migrated), Helius devnet RPC, Pollar key
+- [x] M1 Pollar spike — `sendPayment` to an off-curve **Order PDA** works; Pollar's sponsor pays the fee ([tx](https://explorer.solana.com/tx/4jTHSDJUNSipZvttdoQA8gEM8QKHXLjtnEEqjZW9D2rYFDZ8dQWMrZYAe5HqW6kwNJ7t6yLLe8NNTJJTvSEHJDpb?cluster=devnet))
+- [x] M2 Program — 7 instructions, 12 tests green (`npm test`)
+- [x] M3 App + API — /sell, /p, /o, /courier, seller dashboard; `/api/relay` validation (rejects missing delivery sig, priority-fee drain, redirected payout)
+- [x] M4 End-to-end on production — Google login → Pollar pay → escrow → QR → atomic payout; expiry refund; seller cancel
+- [x] M5 Polish — seller dashboard + "My links", buyer "My orders", already-paid detection, OG previews
+- [x] M5b Solana Mobile — `mobile/` VerityX Courier (expo-kit-wallet): MWA connect, camera QR, courier signs and sends `confirm_delivery`; APK released; automated e2e of the app's delivery code on devnet 11/11 ([tx](https://explorer.solana.com/tx/Fg5VWkT5PV6pH5RCcmPyc8ieHmmqbs5rYg7pyiCgHQtSGGYUd2wvezYdx2DMCm8SQSvhroBoZPcz6GVmYHyx2gz?cluster=devnet)); physical-phone run skipped (time)
+- [x] M6 Video + README · `/spike` hidden in production (404 unless `ENABLE_SPIKE=1`) · git history scanned, no secrets
 - [ ] M7 Submitted
 
-## Pollar spike results (page: `/spike`, `@pollar/core`/`react` 0.12.0)
-Status: **code research done; live run blocked — `app/.env.local` / `NEXT_PUBLIC_POLLAR_API_KEY` not provided yet.**
-- A login/address: API = `usePollar().login({provider:'google'|'email'…})` / `openLoginModal()`; Solana address = `wallets.find(w => w.chain === 'SOLANA')?.address` (or `useChains().primaryAddress`). `createWallet()` if provisioning is ON_DEMAND. Live: _pending_
-- B token/mint shown: balances via `refreshWalletBalance()` → `walletBalance.data.balances[]` (`chain`, `code`, `issuer` = mint, `decimals`, `sponsored`); `null` balance = unreadable. Spike also reads RPC token accounts to compare mints. Live: _pending_
-- C programmatic transfer: **exists** — `sendPayment({ chain:'SOLANA', destination, amount /*base units string*/, mint })` → `POST /v3/wallet/solana/transfer` (single server-side call, **embedded/Google/email wallets only**). Fee fronted by app GAS wallet when the token is marked sponsored; README says token accounts are created for the recipient. Returns `SubmitOutcome {status, hash}`. `<SendModal>` takes only `onClose` (no prefill). Live: _pending_
-- D off-curve recipient: unknown from types (no `allowOwnerOffCurve` option). Spike sends 0.01 USDC to (a) a PDA owner, (b) its ATA, and prints owner/token-account deltas from the parsed tx. ⚠️ (b) can strand funds if Pollar derives an ATA *of the ATA* — only test with 0.01. Live: _pending_
-- E arbitrary signing: `client.signSolanaTransaction(base64)` exists but is documented for **external (SIWS/Phantom) wallets only** ("throws when the session has no external Solana wallet"). Embedded wallet: expected **no**. Live: _pending_
-- solawise reference: Pollar for email login + modals (send/receive/balance/history/ramps); custom Anchor ixs signed with **Phantom**; no programmatic `sendPayment`. Uses publishable test-mode key, Solana "testnet" in dashboard = devnet, Circle devnet USDC mint, allowed origin `http://localhost:3000`.
-- Decision (provisional, confirm after live run): buyer pays with `sendPayment` to the **Order PDA as owner** (Pollar creates/uses its ATA). If D(a) fails → pass-through deposit via relayer (decision tree). Buyer never signs program ixs (E not needed).
+## Demo-video transactions (devnet)
+create [3mw7cQ…](https://explorer.solana.com/tx/3mw7cQbDnVvyqT2Cxbt9YkAVCBvXN7qzEjJSpoqAH4uK2hYfQxLfv5hv2K5cjubn4eqxcZDt9uMXNsDcB1EvhEC3?cluster=devnet) ·
+fund [4nBwzL…](https://explorer.solana.com/tx/4nBwzL4zh7UeKxGHke6A8KmSM6G7Swp3RUvqrJwGDvfgKNZLsDe828GuGm4c2NEH8UzMdp5Xp4mf4CFkdjSag4ZJ?cluster=devnet) ·
+confirm (seller +11.82, courier +1.50, fee +0.18) [2RdQMH…](https://explorer.solana.com/tx/2RdQMHmzBkynof6V64C8yo9EL39EJNMq9pVgnydpJsp1RePoFzqX9BwXeN2x1hjApNnswP1Nqux2Gf8P8CzGQrju?cluster=devnet) ·
+refund [2hRC4W…](https://explorer.solana.com/tx/2hRC4WJRhHeZT8Su7uC2ZJq72sUtHAdeMGCxcv7WN2oYGVedM7guMumvB8AFZ5HxhAsU4g94XitSbz9AUfS3Qdf5?cluster=devnet)
+
+Earlier API golden path on production (`scripts/e2e-api.ts`): create [5AAZKn…](https://explorer.solana.com/tx/5AAZKnjufTjLTrBnB4R3SMJEowdJRpJnWVNMdgF7MqpVJEr6f42Nggupsfcosui91UoLDg6tiXnmr4PTfaAaqwXz?cluster=devnet) · confirm [32K4Qg…](https://explorer.solana.com/tx/32K4QGcnwtNZUEiwMV3GzYKsogSaoxryexHPz1uwJ58TwzjDu5yugTUZTxJzeaVhBn17j5LVmDSZGzCZZSvdn6ar?cluster=devnet) · refund [433dAZ…](https://explorer.solana.com/tx/433dAZQ6CGBzZUqekhw5wuHnw1iYGES6QcZVbQYrsnwv5thJXAr2bdwpePiPvhG3CX7k1X3jSi9MJJxi5gMCwEXF?cluster=devnet)
+
+## Remaining before submission
+- Submission form (tracks: Best App Overall, Pollar Payments, Solana Mobile)
+- Optional: run the courier app on a physical phone
+
+## Pollar findings (`@pollar/core` / `@pollar/react` 0.12)
+- Login: `usePollar().login({ provider: 'google' | 'email' })` / `openLoginModal()`; Solana address from `wallets` (`chain === 'SOLANA'`). Dashboard needs both **Allowed origins** and **Allowed redirect URIs**.
+- Payment: `sendPayment({ chain: 'SOLANA', destination, amount /* base units */, mint })` — embedded wallets only; sponsored fee; **works with an off-curve PDA owner** (Pollar resolves/creates its ATA). This is why the buyer never signs a program instruction.
+- `signSolanaTransaction` is for external wallets only → not used.
 
 ## Decisions log
-- Toolchain: Anchor 1.2.2 + Solana 4.1.2 (recommended pair). Tests run with `--validator legacy`.
-- Treasury = dedicated keypair `8AR9jzUWJHmkuKLMscKAuZxpP4pMHfUquDkTvomtGvbe` (must differ from seller/buyer).
-- Relay hardening beyond spec: only `SetComputeUnitLimit` ≤ 400k allowed (no `SetComputeUnitPrice`, so the relayer can't be drained via priority fees).
-- Rename: crate/IDL `verityx_escrow`, same program ID (discriminators don't depend on the program name).
+- Toolchain: Anchor 1.2.2 + Solana 4.1.2. Tests run with `--validator legacy` + `short-deadline` feature.
+- Treasury = dedicated keypair `8AR9jzUWJHmkuKLMscKAuZxpP4pMHfUquDkTvomtGvbe`.
+- Relay hardening beyond spec: only `SetComputeUnitLimit` ≤ 400k allowed (no `SetComputeUnitPrice`).
+- Native courier app pays its own fee (`feePayer` = courier wallet in `POST /api/orders/:id/confirm-tx`), so MWA signs a normal transaction and the relayer is not involved.
 - Public keys: deployer/admin `Bp9kQXWF651rXs1X1TkZYFCHEyxTB1qbPVH79zRHz3Qn`, relayer/authority `AM9pdNNE4d5wMSpa6BCXxH6Tpz4eUiooB72c4Mat3Fe9`.
 
 ## Known issues / limitations
-- This dev machine's network takes ~6 s per new TLS handshake to RPC hosts → server/scripts use an undici keep-alive pool + retries, and confirm over HTTP polling (no WebSocket).
-- Devnet faucet rate-limits CLI airdrops → use https://faucet.solana.com.
-- `next dev --experimental-https` can't install mkcert's CA without sudo → certs generated without `-install` (`npm run certs`), browser shows a cert warning until the user runs `mkcert -install`. Note `http://localhost` is already a secure context on desktop; HTTPS matters for phones on the LAN.
+- This dev machine takes ~6 s per new TLS handshake → server/scripts use an undici keep-alive pool + retries, and confirm over HTTP polling (no WebSocket).
+- Devnet faucet rate-limits CLI airdrops → use https://faucet.solana.com; USDC from https://faucet.circle.com.
+- Local Android emulator + Gradle exhausts this laptop's RAM → APKs are built on GitHub Actions.

@@ -1,0 +1,31 @@
+{
+  "brand": "VerityX",
+  "tagline": "Pay strangers online like it's cash on delivery.",
+  "brief": "Escrow checkout for WhatsApp and Instagram sellers on Solana. The buyer's money is held until the courier scans the delivery QR. It must feel trustworthy, simple and human to people who have never touched crypto.",
+  "adjectives": ["trustworthy", "simple", "human", "verified"],
+  "criteria": "Distinct from blue shield/padlock fintech and crypto gradients; readable at 16 px; works in one colour; fits the app's security-print palette.",
+  "industry": "finance",
+  "nav": ["How it works", "Sell", "Deliver"],
+  "brand_color": "#006C48",
+  "greyscale": false,
+  "designer": "VerityX team",
+  "round": 3,
+  "concepts": [
+    {
+      "name": "Soft check",
+      "symbol": "verityx-symbol.svg",
+      "lockup": "verityx-horizontal.svg",
+      "symbol_on_tile": "verityx-symbol-white.svg",
+      "lockup_on_dark": "verityx-horizontal-on-dark.svg",
+      "tile_color": "#09241A",
+      "idea": "A tick holds the buyer's payment in its crook until delivery is verified.",
+      "rationale": [
+        "Delivery verified = money released: the whole product in one sign",
+        "Rounded corners feel human, not bank-like",
+        "Two-tone: green tick, vermilion payment (lime on dark)"
+      ]
+    }
+  ],
+  "recommendation": "Soft check: chosen direction, delivered as SVG masters, web icons and in-app components.",
+  "next_steps": ["Use verityx-horizontal.svg in the README and submission", "Professional trademark search before any commercial use"]
+}

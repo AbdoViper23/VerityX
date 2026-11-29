@@ -16,7 +16,7 @@ if (!out) throw new Error("usage: demo-seed.ts <out.json> [windowMinutes]");
 
 const conn: Connection = makeConnection();
 const buyer = loadKeypair("~/.config/solana/verityx-dev-buyer.json");
-const seller = loadKeypair("~/.config/solana/verityx-dev-seller.json").publicKey;
+const seller = loadKeypair(process.env.SELLER_KEYPAIR || "~/.config/solana/verityx-dev-seller.json").publicKey;
 const courier = loadKeypair("~/.config/solana/verityx-dev-courier.json").publicKey;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -58,11 +58,13 @@ async function pay(orderPda: string, amount: number) {
 }
 
 async function main() {
-  const listing = await api("/api/listings", {
+  const listing = process.env.LISTING_ID
+    ? { id: process.env.LISTING_ID }
+    : await api("/api/listings", {
     sellerAddress: seller.toBase58(),
     title: "Handmade leather bag",
-    description: "Hand-stitched crossbody bag, tan leather, made in Cairo.",
-    imageUrl: `${BASE}/demo/leather-bag.png`,
+    description: "Hand-stitched tan leather crossbody bag. Photo: Trougnouf (Benoit Brummer), CC BY 4.0.",
+    imageUrl: `${BASE}/demo/leather-bag.jpg`,
     priceUsd: 12,
     deliveryFeeUsd: 1.5,
     courierAddress: courier.toBase58(),

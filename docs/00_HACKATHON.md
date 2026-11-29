@@ -14,6 +14,7 @@ Legend: ✅ verified from a public source · ⚠️ reported by others / unverif
 |---|---|---|---|
 | ✅/⚠️ **Best App Overall on Solana** | Public site says $10,000+; dashboard (per other teams) shows 2,500 / 1,500 / 1,000 USDC | Real users (social sellers + buyers), real problem (trust), real on-chain logic (escrow, atomic split, reputation) | **Must** |
 | ⚠️ **Pollar — Payments** | $500 | Non-crypto buyer pays USDC via Google/email login; seller paid out to a Pollar wallet | **Must** |
+| ⚠️ **Solana Mobile (Seeker)** | see dashboard | Native Android courier app from the official `expo-kit-wallet` template: MWA connect, camera QR scan, courier signs and sends `confirm_delivery`; APK on GitHub Releases | **Must** |
 | ⚠️ Local track (selected countries, Egypt has a build station) | $500 | Check dashboard if Egypt local track exists and what it requires | Check |
 | ⚠️ Best Agentic App | $250 | Not our focus | Skip |
 | ⚠️ Best DeFi App | $250 | Weak fit | Skip |
