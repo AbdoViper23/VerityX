@@ -1,16 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { cn } from "cn";
 import { AlertCircle, ArrowRight, Check, Loader2, ShieldCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
 import { AccountChip, LoginGate, PollarShell, useSolanaAccount } from "@/components/pollar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { EASE } from "@/components/motion";
 import { VaultSeal } from "@/components/vault-seal";
-import { POLLAR_PAY_TO, deliveryStorageKey, fmtUsd, type OrderView } from "@/lib/verityx";
+import { POLLAR_PAY_TO, deliveryStorageKey, fmtUsd, type OrderStatus, type OrderView } from "@/lib/verityx";
 
 type Created = { orderId: string; orderPda: string; vaultAta: string; total: string; mint: string };
 export type Phase = "idle" | "creating" | "paying" | "confirming";
@@ -189,6 +191,61 @@ export function PayCta({
   );
 }
 
+type MyOrder = { id: string; status: OrderStatus; total: string; createdAt: string };
+
+const PAID_HEADLINE: Partial<Record<OrderStatus, { title: string; body: string }>> = {
+  funded: {
+    title: "You've already paid for this",
+    body: "Your money is held safely. Open your order to see the delivery QR — show it when you receive the item.",
+  },
+  delivered: { title: "You received this order", body: "The seller has been paid. Thanks for buying with VerityX." },
+  refunded: { title: "This order was refunded", body: "Your money is back in your account." },
+  cancelled: { title: "The seller cancelled this order", body: "Your money is back in your account." },
+};
+
+/** Shows the buyer's existing order for this link (if any) instead of silently offering to pay again. */
+function BuyerOrders({ listingId, buyer, totalBase }: { listingId: string; buyer: string; totalBase: number }) {
+  const [orders, setOrders] = useState<MyOrder[] | null>(null);
+  const [buyAgain, setBuyAgain] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/listings/${listingId}/my-orders?buyer=${buyer}`)
+      .then((r) => (r.ok ? r.json() : { orders: [] }))
+      .then((d: { orders: MyOrder[] }) => alive && setOrders(d.orders))
+      .catch(() => alive && setOrders([]));
+    return () => {
+      alive = false;
+    };
+  }, [listingId, buyer]);
+
+  if (orders === null) return <div className="h-14 animate-pulse rounded-2xl bg-muted" />;
+
+  const latest = orders.find((o) => o.status !== "created");
+  const info = latest ? PAID_HEADLINE[latest.status] : undefined;
+  if (!latest || !info || buyAgain) return <PayButton listingId={listingId} buyer={buyer} totalBase={totalBase} />;
+
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl bg-card p-5 ring-1 ring-ink/10">
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-lime text-ink">
+          <ShieldCheck className="size-5" />
+        </span>
+        <div className="flex flex-col gap-1">
+          <p className="font-semibold text-ink">{info.title}</p>
+          <p className="text-sm text-pretty text-muted-foreground">{info.body}</p>
+        </div>
+      </div>
+      <Link href={`/o/${latest.id}`} className={cn(buttonVariants({ size: "lg" }), "press h-13 rounded-2xl text-base font-semibold")}>
+        Open my order <ArrowRight className="size-4" />
+      </Link>
+      <button type="button" className="self-center text-sm text-muted-foreground underline underline-offset-4" onClick={() => setBuyAgain(true)}>
+        Buy this again
+      </button>
+    </div>
+  );
+}
+
 export default function Checkout({ listingId, totalBase }: { listingId: string; totalBase: number }) {
   return (
     <PollarShell>
@@ -196,7 +253,7 @@ export default function Checkout({ listingId, totalBase }: { listingId: string; 
         {(address) => (
           <div className="flex flex-col gap-3">
             <AccountChip compact />
-            <PayButton listingId={listingId} buyer={address} totalBase={totalBase} />
+            <BuyerOrders listingId={listingId} buyer={address} totalBase={totalBase} />
           </div>
         )}
       </LoginGate>

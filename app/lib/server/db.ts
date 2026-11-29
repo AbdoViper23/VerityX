@@ -80,6 +80,7 @@ interface Store {
   getOrder(id: string): Promise<OrderMirror | null>;
   updateOrder(id: string, patch: OrderPatch): Promise<void>;
   listOrdersBySeller(seller: string): Promise<OrderMirror[]>;
+  listOrdersByBuyerForListing(buyer: string, listingId: string): Promise<OrderMirror[]>;
 }
 
 class SupabaseStore implements Store {
@@ -114,6 +115,18 @@ class SupabaseStore implements Store {
   async listOrdersBySeller(seller: string) {
     const rows = this.check(
       await this.db.from("orders").select().eq("seller_address", seller).order("created_at", { ascending: false }).limit(50),
+    ) as OrderRow[];
+    return rows.map(toOrder);
+  }
+  async listOrdersByBuyerForListing(buyer: string, listingId: string) {
+    const rows = this.check(
+      await this.db
+        .from("orders")
+        .select()
+        .eq("buyer_address", buyer)
+        .eq("listing_id", listingId)
+        .order("created_at", { ascending: false })
+        .limit(20),
     ) as OrderRow[];
     return rows.map(toOrder);
   }
@@ -163,6 +176,12 @@ class FileStore implements Store {
   }
   async listOrdersBySeller(seller: string) {
     return this.read().orders.filter((x) => x.seller_address === seller).reverse().map(toOrder);
+  }
+  async listOrdersByBuyerForListing(buyer: string, listingId: string) {
+    return this.read()
+      .orders.filter((x) => x.buyer_address === buyer && x.listing_id === listingId)
+      .reverse()
+      .map(toOrder);
   }
 }
 
